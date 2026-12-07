@@ -745,3 +745,17 @@ html.hk-touch .hk-mfield{cursor:pointer; caret-color:transparent}
 .hk-mt-form button{flex:none; height:40px; padding:0 12px; font-size:15px; font-family:inherit; border:2px solid #2b3a55; border-radius:4px; background:#fff; color:#2b3a55}
 .hk-mt-form button.main{background:#2b3a55; color:#fff}
 .hk-mt-form button[data-a="close"]{width:40px; padding:0; font-size:20px}
+/* 長押しの動き（文字を選ぶ・絵を保存するメニュー・押したところが青く光る）を止める。打つ欄の中だけは文字を選べる（2026-12-08 の2回目） */
+html.hk-touch,html.hk-touch *{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; overscroll-behavior:contain}
+html.hk-touch,html.hk-touch body{overscroll-behavior:none}
+html.hk-touch input,html.hk-touch textarea{-webkit-touch-callout:default; -webkit-user-select:text; user-select:text}
+html.hk-touch img{-webkit-user-drag:none}
+/* 2回すばやく押しても拡大しない */
+html.hk-touch body *{touch-action:manipulation}
+/* 全画面にするボタン（左上。全画面のとき・ホーム画面から開いたときは出さない。iPhone はタイトルだけ） */
+#hk-full{display:none}
+html.hk-touch:not(.hk-full-on) #hk-full{display:flex; position:fixed; left:max(6px,env(safe-area-inset-left)); top:6px; z-index:2147482000; align-items:center; gap:5px;
+  height:28px; padding:0 10px 0 8px; border:0; border-radius:14px; background:rgba(31,43,68,.78); color:#fdfbf4; font:bold 12px/1 "UD デジタル 教科書体 N-R","Hiragino Sans","Yu Gothic",sans-serif; letter-spacing:.05em}
+html.hk-touch.hk-ios:not(.hk-at-title) #hk-full{display:none}
+/* 四すみのかぎ（全画面の印） */
+#hk-full i{display:block; width:12px; height:12px; background:linear-gradient(currentColor,currentColor) 0 0/5px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 0/2px 5px no-repeat,linear-gradient(currentColor,currentColor) 100% 0/5px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 0/2px 5px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/5px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/2px 5px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/5px 2px no-repeat,linear-gradient(currentColor,currentColor) 100% 100%/2px 5px no-repeat}

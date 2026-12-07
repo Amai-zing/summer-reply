@@ -411,17 +411,20 @@ window.__tyrano_key_config = {
     },
 
     // スマホ・タブレットのジェスチャー操作
+    // （サマーリプライ：2026-12-08 にすべて外した。一覧を指で動かすと履歴やロードが開く・文章を急いで送ると画面の右端の
+    //   2回押しでオートになる、などがスマホで遊ぶじゃまになるため。メニューは右下のボタンから開く。
+    //   前は swipe_up_1 backlog・swipe_down_1 load・swipe_left_1 auto・swipe_right_1 menu・mash_right_2 auto・mash_right_3 skip）
     gesture: {
-        
-        "swipe_up_1"    : "backlog",
-        "swipe_down_1"  : "load",
-        "swipe_left_1"  : "auto",
-        "swipe_right_1" : "menu",
+
+        "swipe_up_1"    : "",
+        "swipe_down_1"  : "",
+        "swipe_left_1"  : "",
+        "swipe_right_1" : "",
         "hold"          : "",
-        
+
         // 画面右端のダブルタップ・トリプルタップ
-        "mash_right_2"  : "auto",
-        "mash_right_3"  : "skip",
+        "mash_right_2"  : "",
+        "mash_right_3"  : "",
         
         // 画面左端のダブルタップ・トリプルタップ
         "mash_left_2"  : "",

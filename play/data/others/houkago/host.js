@@ -72,22 +72,134 @@
      ・文字を打つときは、ゲームの外に「セリフ＋入力欄」の板（#hk-mtype）を出し、キーボードが出ても見える所（visualViewport）に置く（mobileType）。
        ゲームの中の入力欄に直接カーソルを入れない（iPhone は 16px より小さい入力欄でページを拡大してしまう）
      ・ティラノの「画面を指で動かさない」（index.html の body の ontouchmove）を、中で動かせる一覧（メモ帳・履歴など）だけ動かせるようにする */
-  const mob = {ready:false, box:null, o:null};
+  /* 2026-12-08 の2回目（スマホで遊んで見つかった問題）：
+     ・長押しで、ブラウザの「文字を選ぶ・絵を保存する」などが出ないようにする（houkago.css と、下の contextmenu など）
+     ・ページの読み込み直しを防ぐ（画面を下に引っぱる・一覧の端で引っぱる・2本の指）。遊んでいる途中で、ページを離れようとしたら確かめる（beforeunload）。
+       それでも途中で止まったら、次に開いたタイトルで知らせる（mobAlive。AIを読みこんでいる・使っている間に止まったら、この端末ではAIを止める）
+     ・全画面（Android など）：最初に画面を押したときに全画面にして、横向きに固定する。全画面でないときは左上に「全画面」のボタン。
+       iPhone はブラウザの表示を消せないので、タイトルの「全画面」で「ホーム画面に追加」のやり方を出す */
+  const mob = {ready:false, box:null, o:null, y:0, leaving:false, ai:false, play:false};
+  const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const STANDALONE = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches));
+  const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const ls = {
+    get:k => { try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set:(k, v) => { try { localStorage.setItem(k, v); } catch(e){} },
+    del:k => { try { localStorage.removeItem(k); } catch(e){} }
+  };
   function mobileSetup(){
     if(!TOUCH || mob.ready || !document.body) return;
     mob.ready = true;
-    document.documentElement.classList.add('hk-touch');
+    const html = document.documentElement;
+    html.classList.add('hk-touch');
+    html.classList.toggle('hk-ios', IOS);
     $('body').append('<div id="hk-rotate" aria-live="polite"><div><i></i><p>スマホを横向きにしてください</p><small>このゲームは、横向きで遊びます</small></div></div>');
+    /* 指でページを動かさない。中で動かせる一覧（メモ帳・履歴など）だけ動かし、一覧の端まで来たらページには伝えない（ページが動く・読み込み直すのを防ぐ）。2本の指（拡大）も止める */
     document.body.ontouchmove = null;
+    document.addEventListener('touchstart', e => { if(e.touches[0]) mob.y = e.touches[0].clientY; }, {passive:true, capture:true});
     document.body.addEventListener('touchmove', e => {
+      if(e.touches.length > 1){ if(e.cancelable) e.preventDefault(); return; }
+      const y = e.touches[0] ? e.touches[0].clientY : mob.y, dy = y - mob.y;
+      mob.y = y;
       for(let el = e.target; el && el !== document.body; el = el.parentElement){
-        if(el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) return;
+        if(el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)){
+          const top = el.scrollTop <= 0, bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+          if(!(dy > 0 && top) && !(dy < 0 && bottom)) return;
+          break;
+        }
       }
       if(e.cancelable) e.preventDefault();
     }, {passive:false});
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    /* 長押しのメニュー・文字を選ぶ・絵を引っぱる を止める（打つ欄の中は除く） */
+    const typing = t => t && /^(INPUT|TEXTAREA)$/.test(t.tagName);
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(n => document.addEventListener(n, e => { if(!typing(e.target)) e.preventDefault(); }, true));
     window.addEventListener('scroll', () => { if(!mob.box && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); });
     if(window.visualViewport){ visualViewport.addEventListener('resize', mobilePlace); visualViewport.addEventListener('scroll', mobilePlace); }
     bumpFonts(0);
+    fullSetup();
+    mobAlive();
+  }
+  /* ---------- 全画面 ---------- */
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function goFull(){
+    const el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if(!fn || isFull()) return;
+    try {
+      Promise.resolve(fn.call(el, {navigationUI:'hide'}))
+        .then(() => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if(p && p.catch) p.catch(() => {}); } catch(e){} })
+        .catch(() => {});
+    } catch(e){}
+  }
+  function fullSetup(){
+    const html = document.documentElement;
+    const draw = () => html.classList.toggle('hk-full-on', STANDALONE || isFull());
+    $('<button type="button" id="hk-full" aria-label="全画面にする"><i></i><span>全画面</span></button>').appendTo('body')
+      .on('click', e => { e.preventDefault(); e.stopPropagation(); e.currentTarget.blur(); if(FS_OK) goFull(); else homeGuide(); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, draw));
+    draw();
+    /* 最初に画面を押したときに、全画面にする（全画面にできるのは、指で押した流れの中だけ） */
+    if(FS_OK && !STANDALONE){
+      const first = () => { document.removeEventListener('touchend', first, true); goFull(); };
+      document.addEventListener('touchend', first, true);
+    }
+  }
+  /* iPhone・iPad：ブラウザの表示を消すには、ホーム画面に追加して開く */
+  function homeGuide(){
+    HK.modal(`<h2>全画面で遊ぶには</h2>
+      <p>iPhone・iPad のブラウザでは、上や下のブラウザの表示を消せません。<br>ホーム画面に追加して、そこから開くと、全画面で遊べます。</p>
+      <ol class="hk-howto">
+        <li><b>Safari</b>共有ボタン（四角から上向きの矢印）→「ホーム画面に追加」</li>
+        <li><b>Chrome</b>アドレスバーの共有ボタン →「ホーム画面に追加」</li>
+      </ol>
+      <p class="hk-sub">ホーム画面から開いたゲームのセーブは、ブラウザで遊んだセーブとは別になります。</p>`);
+  }
+  /* ---------- 途中で止まったときの見張り ----------
+     画面が見えている間は localStorage の hk_alive に印を置き、ふつうにページを離れたとき（読み込み直し・閉じる）と、裏に回ったときに消す。
+     次に開いたときに印が残っていたら、ページが途中で止まった（スマホのメモリが足りなくなったなど）。そのときAIを読みこんでいた・使っていたら、
+     この端末ではAIを止める（hk_ai_mode = 'crash'。設定で戻せる）。ふつうに読み込み直したときも、遊んでいる途中だったら知らせる */
+  const playing = () => { try { const sc = kag().stat.current_scenario || ''; return !!sc && !/^(first|title|make)\.ks$/.test(sc); } catch(e){ return false; } };
+  function mobAlive(){
+    const prev = ls.get('hk_alive'), lastPlay = ls.get('hk_last_play') === '1';
+    const nav = ((performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}).type;
+    let note = null;
+    if(prev){
+      let p = {}; try { p = JSON.parse(prev) || {}; } catch(e){}
+      if(p.ai){ ls.set('hk_ai_mode', 'crash'); note = 'crashAi'; }
+      else if(p.play) note = 'crash';
+    } else if(nav === 'reload' && lastPlay) note = 'reload';
+    ls.del('hk_last_play');
+    const mark = () => { if(document.visibilityState === 'visible') ls.set('hk_alive', JSON.stringify({ai:mob.ai, play:mob.play})); };
+    const off = () => { ls.del('hk_alive'); ls.set('hk_last_play', mob.play ? '1' : '0'); };
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' ? mark() : off());
+    window.addEventListener('pagehide', off);
+    mob.mark = mark;
+    setInterval(() => {
+      mob.play = playing();
+      document.documentElement.classList.toggle('hk-at-title', !!$('.hk-title').length);
+      mark();
+    }, 1500);
+    mark();
+    /* 遊んでいる途中で、ページを離れようとしたら（画面を引っぱった・戻るボタンなど）、ブラウザに確かめてもらう。
+       ティラノの「タイトルに戻りますか？」で「はい」を押したときは確かめない */
+    window.addEventListener('beforeunload', e => { if(mob.play && !mob.leaving){ e.preventDefault(); e.returnValue = ''; return ''; } });
+    ['click', 'touchend'].forEach(n => document.addEventListener(n, e => {
+      if($(e.target).closest('.remodal-confirm').length){ mob.leaving = true; setTimeout(() => { mob.leaving = false; }, 4000); }
+    }, true));
+    if(!note) return;
+    /* タイトルが出て、始まりの動きが終わったら知らせる */
+    const auto = () => HK.hasAutoSave() ? '<p>続きは、タイトルの「自動セーブから」で遊べます（最後に行き先を選んだところから）。</p>' : '';
+    const text = {
+      crashAi:() => `<h2>前回は、途中で止まってしまいました</h2><p>スマホのメモリが足りなくなったおそれがあります。<br>この端末では、会話を読み取るAIを使わずに遊びます（返事は辞書で読み取ります）。AIは「設定」で戻せます。</p>${auto()}`,
+      crash:() => `<h2>前回は、途中で止まってしまいました</h2><p>スマホのメモリが足りなくなったおそれがあります。ほかのアプリやタブを閉じると、止まりにくくなります。</p>${auto()}`,
+      reload:() => `<h2>ページが読み込み直されました</h2>${auto() || '<p>はじめから遊んでください。</p>'}`
+    }[note];
+    let n = 0;
+    const w = setInterval(() => {
+      if(++n > 240){ clearInterval(w); return; }
+      if(!HK._introDone || $('#tyrano_base').hasClass('hk-intro-on') || !$('.hk-title').length) return;
+      clearInterval(w); HK.modal(text());
+    }, 250);
   }
   /* houkago.css の 18px より小さい文字を 1.25 倍にする（first.ks の loadcss で読みこまれるのを待つ） */
   function bumpFonts(tries){
@@ -1185,6 +1297,15 @@ ${t}　${part('.hk-hud-label').text()}${part('.hk-hud-place').text() ? '・' + p
         </div>`);
       m.find('.hk-memo-tab').on('click', e => HK.memoOpen($(e.currentTarget).data('id')));
     },
+    /* スマホで会話を読み取るAIを使うか（localStorage の hk_ai_mode：'on'・'off'（設定で選んだ）・'crash'（前回AIを使っていて途中で止まった））。
+       選んでいなければ、メモリが2GB以下の端末（分かるのは Android の Chrome など）では使わない。パソコンはいつも使う */
+    aiOn(){
+      if(!TOUCH) return true;
+      const m = ls.get('hk_ai_mode');
+      if(m === 'on') return true;
+      if(m === 'off' || m === 'crash') return false;
+      return !(navigator.deviceMemory && navigator.deviceMemory <= 2);
+    },
     /* 心の声（小さい字のヒント）を出すか：設定（sf.hk_hints）をゲームの状態に入れる */
     applyHints(){ if(H.S) H.S.hints = kag().variable.sf.hk_hints !== false; },
     /* 設定：文字の速さ・心の声・音量（音はまだ入っていないので、あとで効く） */
@@ -1198,7 +1319,13 @@ ${t}　${part('.hk-hud-label').text()}${part('.hk-hud-place').text() ? '・' + p
         <div class="hk-cfg-row"><span>心の声（ヒロインのセリフの下の小さい字）</span><div class="hk-cfg-opts"><button type="button" class="hk-cfg-opt${sf.hk_hints !== false ? ' on' : ''}" data-hints="1">出す</button><button type="button" class="hk-cfg-opt${sf.hk_hints === false ? ' on' : ''}" data-hints="0">出さない</button></div></div>
         <div class="hk-cfg-row"><span>BGMの音量</span><input type="range" min="0" max="100" step="10" value="${vol('hk_bgm_volume')}" data-vol="hk_bgm_volume"><em>${vol('hk_bgm_volume')}</em></div>
         <div class="hk-cfg-row"><span>効果音の音量</span><input type="range" min="0" max="100" step="10" value="${vol('hk_se_volume')}" data-vol="hk_se_volume"><em>${vol('hk_se_volume')}</em></div>
-        <p class="hk-sub">BGM・効果音は、この音量で鳴ります。</p>`);
+        <p class="hk-sub">BGM・効果音は、この音量で鳴ります。</p>
+        ${TOUCH ? `<div class="hk-cfg-row"><span>会話を読み取るAI（次に開いたときから）</span><div class="hk-cfg-opts"><button type="button" class="hk-cfg-opt${HK.aiOn() ? ' on' : ''}" data-ai="on">使う</button><button type="button" class="hk-cfg-opt${HK.aiOn() ? '' : ' on'}" data-ai="off">使わない</button></div></div>
+        <p class="hk-sub">スマホで途中で止まってしまうときは「使わない」にしてください（返事は辞書で読み取ります）。</p>` : ''}`);
+      m.find('[data-ai]').on('click', e => {
+        ls.set('hk_ai_mode', $(e.currentTarget).data('ai'));
+        m.find('[data-ai]').removeClass('on'); $(e.currentTarget).addClass('on');
+      });
       const save = () => { try { kag().saveSystemVariable(); } catch(e){} };
       m.find('[data-speed]').on('click', e => {
         const v = +$(e.currentTarget).data('speed');
@@ -1633,9 +1760,11 @@ ${t}　${part('.hk-hud-label').text()}${part('.hk-hud-place').text() ? '・' + p
       bases:['./data/others/houkago/ai/', '../'],
       onStatus:state => { HK.aiText = label[state] || ''; $('.hk-ai-status').text(HK.aiText); }
     });
-    /* スマホでは、タイトルの始まりの動きが終わってから読みこむ（読みこみと動きが重なると、動きがカクカクするため。2026-12-08） */
+    /* スマホでは、タイトルの始まりの動きが終わってから読みこむ（読みこみと動きが重なると、動きがカクカクするため。2026-12-08）。
+       この端末でAIを使わないとき（設定で「使わない」・前回AIを使っていて途中で止まった・メモリが2GB以下）は読みこまない */
     if(!TOUCH) document.head.appendChild(s);
-    else { let n = 0; const w = setInterval(() => { if((HK._introDone && !$('#tyrano_base').hasClass('hk-intro-on')) || ++n > 80){ clearInterval(w); setTimeout(() => document.head.appendChild(s), 500); } }, 250); }
+    else if(!HK.aiOn()) HK.aiText = '意味で読み取るAI：この端末では使わない（辞書だけで判定）';
+    else { let n = 0; const w = setInterval(() => { if((HK._introDone && !$('#tyrano_base').hasClass('hk-intro-on')) || ++n > 80){ clearInterval(w); setTimeout(() => { mob.ai = true; if(mob.mark) mob.mark(); document.head.appendChild(s); }, 500); } }, 250); }
   })();
   /* 文章を直す（デバッグ）：台本に書きこめなかった直し（tools/text-edits/pending.json）を、開くたびにこのゲームの台本に当てる */
   if(DEV_TOOLS) fetch('/__text-edit').then(r => r.json()).then(r => { (r.pending || []).forEach(op => { try { H.textEditReplay(op); } catch(e){} }); }).catch(() => {});

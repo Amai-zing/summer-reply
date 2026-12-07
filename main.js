@@ -19,6 +19,10 @@
   } else {
     $$('.js-dl').forEach(a => a.addEventListener('click', e => e.preventDefault()));
   }
+  if (SITE.playUrl) {
+    show('.js-play');
+    $$('.btn-play').forEach(a => (a.href = SITE.playUrl));
+  }
   if (SITE.release) {
     show('.js-release', el => (el.textContent = '公開日：' + SITE.release));
     show('.js-release-hero', el => (el.textContent = '・ ' + SITE.release + ' 公開'));

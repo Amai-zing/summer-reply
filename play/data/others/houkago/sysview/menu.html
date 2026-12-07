@@ -1,0 +1,25 @@
+<!-- メニュー画面（放課後リプライ用。first.ks と make.ks の [sysview] で、ティラノの tyrano/html/menu.html と差し替える）
+     ティラノが使う名前（menu_save・menu_load・menu_window_close・menu_skip・menu_back_title・menu_close・block_menu）は残しておく。
+     hk-mi-log（履歴）・hk-mi-memo（メモ帳）・hk-mi-config（設定）・hk-mi-howto（遊び方）は host.js の HK.svSetup が動きを付ける。
+     セーブは行き先選択のときだけ押せる（ほかの場面では HK.svSetup が押せなくする）。
+     セーブ・ロードを開くと block_menu の中だけが消え、背景（.hk-sv-bg）はその下に残る -->
+<div id="menu_menu_wrapper" class="hk-sv hk-sv-menu hk-sv-note">
+    <div class="hk-sv-bg"></div>
+    <div class="display_menu block_menu hk-sv-menubody">
+        <div class="hk-sv-head"><b class="hk-sv-big">MENU</b><span class="hk-sv-tag">メニュー</span></div>
+        <nav class="hk-sv-menulist">
+            <button type="button" class="menu_save hk-sv-mi" style="--i:0">セーブ</button>
+            <button type="button" class="menu_load hk-sv-mi" style="--i:1">ロード</button>
+            <button type="button" class="hk-mi-log hk-sv-mi" style="--i:2">履歴</button>
+            <button type="button" class="hk-mi-memo hk-sv-mi" style="--i:3">メモ帳</button>
+            <button type="button" class="hk-mi-config hk-sv-mi" style="--i:4">設定</button>
+            <button type="button" class="hk-mi-howto hk-sv-mi" style="--i:5">遊び方</button>
+            <button type="button" class="menu_window_close hk-sv-mi" style="--i:6">メッセージを隠す</button>
+            <button type="button" class="menu_skip hk-sv-mi" style="--i:7">スキップ</button>
+            <button type="button" class="menu_back_title hk-sv-mi" style="--i:8">タイトルへ</button>
+        </nav>
+        <div class="hk-sv-now"><small>いまの場面</small><p class="hk-sv-now-text"></p></div>
+        <button type="button" class="menu_close hk-sv-close">とじる　×</button>
+    </div>
+    <script>if(window.HK && HK.svSetup) HK.svSetup('#menu_menu_wrapper');</script>
+</div>

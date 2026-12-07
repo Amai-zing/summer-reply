@@ -1,0 +1,24 @@
+<!-- セーブ画面（放課後リプライ用。first.ks と make.ks の [sysview] で、ティラノの tyrano/html/save.html と差し替える）
+     見た目は houkago.css の .hk-sv、動き（カーソルを合わせたセーブを右に大きく出す・いちばん新しいセーブの印）は host.js の HK.svSetup。
+     ティラノが使う名前（save_display_area・data-num・save_list_item_thumb・save_list_item_date・save_list_item_text・menu_close）は残しておく -->
+<div id="menu_save_wrapper" class="hk-sv hk-sv-save hk-sv-note">
+    <div class="hk-sv-bg"></div>
+    <div class="hk-sv-head"><b class="hk-sv-big">DATA SAVE</b><span class="hk-sv-tag">どこにセーブする？</span></div>
+    <div class="area_save_list hk-sv-list">
+        <ul class="hk-sv-ul">
+            {{for array_save}}
+            <li class="save_display_area hk-sv-item" data-num="{{>num}}" style="--i:{{>num}}">
+                <span class="hk-sv-badge">!</span>
+                <span class="save_list_item_thumb hk-sv-thumb">{{if img_data != ""}}<img src="{{>img_data}}" />{{/if}}</span>
+                <span class="hk-sv-info">
+                    <span class="hk-sv-meta"><i class="hk-sv-no">No.{{:num + 1}}</i><span class="save_list_item_date">{{:save_date}}</span></span>
+                    <span class="save_list_item_text hk-sv-title">{{:title}}</span>
+                </span>
+            </li>
+            {{/for}}
+        </ul>
+    </div>
+    <div class="hk-sv-preview"><div class="hk-sv-photo"></div><p class="hk-sv-ptitle"></p><p class="hk-sv-pdate"></p></div>
+    <button type="button" class="menu_close hk-sv-close">とじる　×</button>
+    <script>if(window.HK && HK.svSetup) HK.svSetup('#menu_save_wrapper');</script>
+</div>

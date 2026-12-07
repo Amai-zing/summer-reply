@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d4f1"/><stop offset="1" stop-color="#6fb06a"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#g)"/>
+<rect x="140" y="430" width="1000" height="260" fill="#3f8e4f" opacity=".35"/><rect x="180" y="450" width="920" height="220" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/><line x1="640" y1="440" x2="640" y2="690" stroke="#fff" stroke-width="7" opacity=".9"/>
+<text x="1220" y="660" font-size="120" text-anchor="end" opacity=".28">🎾</text>
+<text x="40" y="690" font-size="22" fill="#000" opacity=".25" font-family="sans-serif">仮の背景：テニスコート</text>
+</svg>

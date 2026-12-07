@@ -1,0 +1,708 @@
+/* ティラノ版の、画面の上に重ねるもの（host.js）の見た目。ゲーム画面は 1280×720 */
+#hk-root{position:absolute; left:0; top:0; width:1280px; height:720px; z-index:100000; pointer-events:none;
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif; color:#2b2533}
+#hk-root [hidden]{display:none !important}
+#hk-root button{font:inherit; cursor:pointer}
+
+/* 左上の時計（日付・時刻・今いる場所） */
+.hk-hud{position:absolute; left:24px; top:20px; display:grid; gap:2px; padding:8px 18px 10px; border-radius:14px; background:rgba(12,9,22,.55); color:#fff; font-size:18px; line-height:1.3; min-width:170px; font-variant-numeric:tabular-nums}
+.hk-hud-top{display:flex; align-items:baseline; gap:8px}
+.hk-hud-time{font-size:34px; font-weight:700}
+.hk-hud-label,.hk-hud-place{opacity:.85}
+.hk-hud-place:empty{display:none}
+.hk-hud-date b,.hk-hud-date small,.hk-hud-date i{font:inherit; font-style:normal}
+/* 時間が流れる演出 */
+.hk-flow{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:10px; background:#07060c; color:#fff; opacity:0; transition:opacity .45s; pointer-events:auto; cursor:pointer; font-variant-numeric:tabular-nums}
+.hk-flow.on{opacity:1}
+.hk-flow-date{font-size:24px; opacity:.75; letter-spacing:.1em}
+.hk-flow-clock{font-size:96px; font-weight:700; letter-spacing:.04em}
+.hk-flow-caption{font-size:30px; opacity:0; transition:opacity .6s; font-family:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif}
+.hk-flow-caption.on{opacity:1}
+/* お知らせ */
+.hk-toast{position:absolute; left:50%; top:70px; transform:translateX(-50%); padding:10px 28px; border-radius:999px; background:rgba(255,255,255,.96);
+  color:#3a2c44; font-size:22px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,.25); white-space:nowrap}
+.hk-toast.up{color:#b84a73} .hk-toast.down{color:#5b6b85} .hk-toast.bond{color:#4b50b8} .hk-toast.promise{color:#a0661b}
+
+/* 会話フェーズの入力欄（メッセージ枠のすぐ上） */
+.hk-input{position:absolute; left:60px; right:60px; top:428px; display:flex; gap:12px; align-items:center; padding:10px 14px; border-radius:12px;
+  background:rgba(26,20,38,.92); border:1px solid rgba(255,255,255,.25); pointer-events:auto}
+.hk-input input{flex:1; min-width:0; font:inherit; font-size:22px; padding:8px 14px; border-radius:8px; border:2px solid #d9c9e2; color:#2b2533; background:#fff}
+.hk-input button{padding:8px 22px; border-radius:8px; border:0; background:#b84a73; color:#fff; font-size:20px; font-weight:700}
+.hk-input button.hk-end{background:transparent; color:#ffd3e3; border:2px solid #b84a73}
+/* 「今の話って？」ボタンと、主人公の心の声（入力欄のすぐ上） */
+.hk-input button.hk-hint{background:transparent; color:#ffd3e3; border:2px dashed #b84a73; font-weight:500; white-space:nowrap}
+.hk-thought{position:absolute; left:60px; right:60px; bottom:300px; display:grid; gap:4px; padding:12px 18px; border-radius:12px;
+  background:rgba(26,20,38,.92); border:1px solid rgba(255,255,255,.25); border-left:4px solid #b84a73; color:#fff; font-size:20px; line-height:1.6; pointer-events:auto}
+.hk-thought[hidden], .hk-thought [hidden]{display:none}
+.hk-thought-quote{color:rgba(255,255,255,.75)}
+.hk-thought-think{font-style:italic}
+.hk-left{display:flex; gap:6px; align-items:center; color:rgba(255,255,255,.75); font-size:16px; white-space:nowrap}
+.hk-left i{width:12px; height:12px; border-radius:50%; background:#e0588a; display:inline-block}
+.hk-left i.used{background:rgba(255,255,255,.25)}
+
+/* 行き先選択・1日のまとめ・タイトルなど */
+.hk-panel{position:absolute; inset:0; display:grid; place-items:center; padding:30px 30px 90px; background:rgba(12,9,22,.45); pointer-events:none}
+/* 幕はクリックを通す（右下のメニューボタンを押せるように）。カードだけ押せる */
+.hk-panel > *{pointer-events:auto}
+.hk-panel.hk-clear{background:transparent}
+.hk-card{width:900px; max-height:600px; overflow:auto; background:rgba(255,252,255,.97); border-radius:16px; padding:22px 28px; font-size:20px; box-shadow:0 12px 34px rgba(0,0,0,.3)}
+.hk-card h2{margin:0 0 8px; font-size:26px}
+.hk-card h3{margin:10px 0 6px; font-size:18px; color:#6b6375; letter-spacing:.08em}
+.hk-sub{color:#6b6375; font-size:17px; margin:0 0 10px}
+.hk-center{text-align:center; width:640px}
+.hk-map-layout{display:grid; grid-template-columns:1fr 1.05fr; gap:18px; align-items:start}
+.hk-map-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.hk-place.sel{border-color:#b84a73; background:#fff0f6}
+.hk-preview{border:2px solid #e6dcea; border-radius:14px; overflow:hidden; background:#fff}
+.hk-preview img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover}
+.hk-preview-body{padding:12px 16px 16px; display:grid; gap:8px}
+.hk-preview-body h3{margin:0; font-size:22px; color:#2b2533; letter-spacing:0}
+.hk-preview-body p{margin:0; font-size:18px}
+.hk-preview-empty{padding:40px 20px; text-align:center; color:#6b6375; font-size:18px}
+.hk-place{display:flex; justify-content:space-between; align-items:baseline; gap:10px; width:100%; margin-bottom:8px; padding:9px 14px; border-radius:10px;
+  border:2px solid #e6dcea; background:#fff; color:#2b2533; text-align:left; font-size:20px}
+.hk-place:hover,.hk-place:focus-visible{border-color:#b84a73; background:#fff6fa}
+.hk-place small{color:#6b6375; font-size:15px}
+.hk-place.home{background:#f7f3f9}
+.hk-heroes{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:10px 0}
+.hk-hero{display:grid; gap:4px; border:2px solid #e6dcea; border-radius:12px; padding:10px 12px; background:#fff}
+.hk-hero small{color:#6b6375; font-size:15px}
+.hk-lv{justify-self:start; font-size:16px; padding:1px 12px; border-radius:999px; background:#f5dfe8; color:#8a2f53}
+.hk-lv.none{background:#eee9f1; color:#6b6375}
+.hk-hearts{color:#e0588a; letter-spacing:.12em}
+.hk-msgs{display:grid; gap:8px}
+.hk-phone{border-radius:12px; background:#eef6ff; color:#1f3550; padding:8px 14px; border:1px solid #d5e6f7}
+.hk-phone b{display:block; font-size:15px; color:#3d6a9a}
+.hk-foot{display:flex; gap:10px; justify-content:flex-end; margin-top:14px}
+.hk-foot.center{justify-content:center}
+.hk-btn{padding:9px 24px; border-radius:10px; border:2px solid #d9c9e2; background:#fff; color:#3a2c44; font-size:20px}
+.hk-btn.main{background:#b84a73; border-color:#b84a73; color:#fff; font-weight:700}
+.hk-end{font-family:"Kaisei Decol","Hiragino Mincho ProN","Yu Mincho",serif; font-size:40px; margin:6px 0 10px}
+.hk-name{display:flex; gap:10px; justify-content:center}
+.hk-name input{font:inherit; font-size:22px; padding:8px 14px; border-radius:8px; border:2px solid #d9c9e2; width:220px}
+.hk-list{display:grid; gap:8px}
+.hk-row{display:flex; justify-content:space-between; padding:9px 14px; border-radius:10px; border:2px solid #e6dcea; background:#fff}
+.hk-row small{color:#6b6375}
+/* タイトル */
+/* タイトル：画面全体。背景の絵（images/bg/title.png）の左が白く光っているので、メニューは左下、ロゴは左上。デバッグ用は右下 */
+.hk-title{position:absolute; inset:0; color:#2b3a55}
+/* ロゴ（絵：img/title_logo.png、1854×416）：白い文字なので、白く光っている背景でも読めるように紺のうすいかげを付ける */
+.hk-logo{position:absolute; left:46px; top:70px; width:740px; height:auto; pointer-events:none; filter:drop-shadow(0 2px 2px rgba(43,58,85,.6)) drop-shadow(0 0 12px rgba(43,58,85,.45)); animation:hkLogoIn .8s ease-out backwards}
+@keyframes hkLogoIn{from{opacity:0; transform:translateY(-8px)}}
+/* メニューの項目：太い大きな紺の文字を左そろえ（#hk-root button の font:inherit より強くするため #hk-root を付ける）。合わせた項目は白い文字で、後ろに青い帯（左端が先、右端がおくれて動く） */
+.hk-tbar{position:absolute; inset:0; pointer-events:none; background:linear-gradient(270deg,#2f5aa0,#3d67a8 40%,#4a76b8); box-shadow:0 6px 16px rgba(20,24,48,.25); clip-path:polygon(0 0,0 0,0 0,0 0)}
+.hk-tmenu{position:absolute; left:84px; bottom:86px; z-index:1; display:grid; justify-items:start}
+#hk-root .hk-titem{padding:0 4px; border:0; background:none; color:#2b3a55; cursor:pointer; font:700 46px/62px "Yu Gothic UI","Yu Gothic",YuGothic,Meiryo,sans-serif; letter-spacing:.02em;
+  text-shadow:0 0 12px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.7); transition:transform .18s, color .18s, text-shadow .18s}
+#hk-root .hk-titem.on{transform:translateX(10px); color:#fff; text-shadow:0 2px 0 rgba(20,24,48,.35)}
+#hk-root .hk-titem:disabled{opacity:.38; cursor:default}
+.hk-titem:focus{outline:none}
+.hk-titem:focus-visible{text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:6px}
+.hk-tdev{position:absolute; right:24px; bottom:20px; display:flex; gap:8px; align-items:center}
+#hk-root .hk-tdev button{padding:4px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.55); background:rgba(20,24,48,.35); color:#fff; font-size:14px}
+/* ゲームの版（タイトルの右下。2026-10-27） */
+.hk-ver{color:rgba(255,255,255,.85); font-size:14px; letter-spacing:.06em; text-shadow:0 1px 3px rgba(20,24,48,.6)}
+.hk-ai-status{margin-left:6px; font-size:14px; color:#fff; text-shadow:0 1px 3px rgba(20,24,48,.8)}
+.hk-btn:disabled{opacity:.45; cursor:default}
+
+/* 立ち絵の確認（タイトルのデバッグ）：画面の右の操作の板 */
+.hk-check,.hk-uipanel,.hk-free{position:absolute; right:10px; top:10px; width:340px; max-height:700px; overflow:auto; display:grid; gap:8px; padding:10px 12px; border-radius:14px;
+  background:rgba(255,252,255,.94); box-shadow:0 8px 24px rgba(0,0,0,.3); font-size:15px; line-height:1.4; pointer-events:auto}
+.hk-check.fold,.hk-uipanel.fold,.hk-free.fold{width:auto}
+.hk-check.fold .hk-cc-body,.hk-free.fold .hk-cc-body{display:none}
+.hk-cc-head{display:flex; justify-content:space-between; align-items:center; gap:10px}
+.hk-cc-body{display:grid; gap:6px}
+.hk-cc-lab{font-size:13px; color:#6b6375; margin-top:2px}
+.hk-cc-lab small{font-size:11px}
+.hk-cc-btns{display:flex; flex-wrap:wrap; gap:5px}
+.hk-check button,.hk-uipanel button,.hk-free button{padding:3px 10px; border-radius:999px; border:1.5px solid #d9c9e2; background:#fff; color:#3a2c44; font-size:14px}
+.hk-check button[aria-pressed="true"],.hk-uipanel button[aria-pressed="true"],.hk-free button[aria-pressed="true"]{background:#b84a73; border-color:#b84a73; color:#fff; font-weight:700}
+.hk-check button.sub{border-style:dashed; color:#8a8094}
+.hk-cc-row{display:flex; gap:6px}
+.hk-cc-row select{flex:1; min-width:0; font:inherit; font-size:14px; padding:3px 6px; border-radius:8px; border:1.5px solid #d9c9e2; background:#fff; color:#2b2533}
+.hk-cc-info{font-size:12px; color:#6b6375; overflow-wrap:anywhere}
+.hk-cc-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:5px}
+.hk-check .hk-cc-tile{display:grid; gap:1px; padding:3px; border-radius:9px; font-size:11px; font-weight:400}
+.hk-check .hk-cc-tile[aria-pressed="true"]{background:#fff; color:#b84a73; border-color:#b84a73; font-weight:700}
+.hk-check .hk-cc-tile.sub{opacity:.5}
+.hk-cc-tile span{position:relative; display:block; aspect-ratio:1; overflow:hidden; border-radius:6px; background:#efe7f0}
+.hk-cc-tile img{position:absolute; width:200%; max-width:none}
+/* 顔を拡大（中心は host.js が人物ごとに決める） */
+#tyrano_base.hk-cc-zoom .tyrano_chara{transform:scale(2.4)}
+
+/* 選び直しのとき：さっき行った場所は選べない */
+.hk-place.tried,.hk-place:disabled{opacity:.55; background:#f2eef4; cursor:not-allowed}
+.hk-place small{display:block; font-size:.75em; color:#7a6f80; font-weight:400}
+/* まとめ：次の段階までのゲージ */
+.hk-gauge{display:block; height:6px; border-radius:999px; background:#eee3ea; overflow:hidden}
+.hk-gauge i{display:block; height:100%; border-radius:999px; background:#e0577f}
+.hk-gauge-note{font-size:.78em; color:#7a6f80}
+.hk-gauge-note.ready{color:#8a2f53; font-weight:700}
+
+/* =========================================================
+   UIの見本（タイトルのデバッグ）：3つの案。#tyrano_base に hk-ui-a〜c を付けると、その見た目になる（host.js の HK.uiTheme）
+   ティラノのメッセージ枠（.message_outer・.message_inner）と名前の欄（.chara_name_area）は、ティラノが style を直接書くので !important で上書きする
+   文字の形は、Windows に入っているもの（游ゴシック・游明朝・UD デジタル 教科書体）。本番で使う形が決まったら、ゲームのフォルダに入れる
+   ========================================================= */
+.hk-uipanel{top:112px; z-index:10}
+.hk-uipanel .hk-ui-body{display:grid; gap:6px}
+.hk-uipanel.fold .hk-ui-body{display:none}
+.hk-ui-desc{font-size:13px; color:#6b6375; line-height:1.5}
+
+/* 選択肢：ティラノの標準のボタン（btn_01_white）の外側の黒い枠（::after）は、どの案でも消す */
+#tyrano_base[class*="hk-ui-"] .glink_button::after{display:none !important}
+
+/* ---------- A：放課後の夕焼け ---------- */
+#tyrano_base.hk-ui-a .message0_fore .message_outer{background:linear-gradient(180deg,#fffaf3,#fff0e2) !important; opacity:1 !important; border-radius:22px; border:2px solid #f2b694; box-shadow:0 10px 28px rgba(90,40,20,.28); box-sizing:border-box}
+#tyrano_base.hk-ui-a .message0_fore .message_outer::before{content:''; position:absolute; left:30px; right:30px; top:12px; height:3px; border-radius:3px; background:linear-gradient(90deg,#e8735a,#f3b562,#e8735a); opacity:.75}
+#tyrano_base.hk-ui-a .message0_fore .message_inner,#tyrano_base.hk-ui-a .message0_fore .message_inner *{color:#4a3226 !important; text-shadow:none !important; font-family:"Yu Gothic Medium","Yu Gothic",YuGothic,Meiryo,sans-serif !important}
+#tyrano_base.hk-ui-a .chara_name_area{top:466px !important; left:64px !important; margin:0 !important; z-index:1002 !important; padding:4px 28px !important; border-radius:999px; background:linear-gradient(90deg,#e8735a,#f09a5c);
+  color:#fff !important; font-size:24px !important; font-family:"Yu Mincho","游明朝",serif !important; letter-spacing:.12em; box-shadow:0 4px 10px rgba(160,70,40,.3)}
+#tyrano_base.hk-ui-a .chara_name_area:empty{display:none}
+#tyrano_base.hk-ui-a .hk-hud{background:rgba(255,248,240,.93); color:#4a3226; border-left:6px solid #e8735a; border-radius:16px; box-shadow:0 6px 16px rgba(90,40,20,.22)}
+#tyrano_base.hk-ui-a .hk-hud-time{font-family:"Yu Mincho","游明朝",serif; color:#c2553a}
+#tyrano_base.hk-ui-a .hk-hud-label,#tyrano_base.hk-ui-a .hk-hud-place{opacity:1; color:#8a6250}
+#tyrano_base.hk-ui-a .hk-input{top:396px; background:rgba(255,248,240,.97); border:2px solid #f2b694; border-radius:999px; padding:8px 12px 8px 24px; box-shadow:0 6px 16px rgba(90,40,20,.22)}
+#tyrano_base.hk-ui-a .hk-input input{border-color:#f2c9b0; border-radius:999px}
+#tyrano_base.hk-ui-a .hk-input button{background:#e8735a; border-radius:999px}
+#tyrano_base.hk-ui-a .hk-input button.hk-hint,#tyrano_base.hk-ui-a .hk-input button.hk-end{background:transparent; color:#c2553a; border-color:#e8735a}
+#tyrano_base.hk-ui-a .hk-left{color:#8a6250}
+#tyrano_base.hk-ui-a .hk-left i{background:#e8735a}
+#tyrano_base.hk-ui-a .hk-left i.used{background:rgba(74,50,38,.18)}
+#tyrano_base.hk-ui-a .hk-thought{bottom:334px; right:auto; width:430px; background:rgba(255,248,240,.97); color:#4a3226; border:2px solid #f2c9b0; border-left:6px solid #f3b562; border-radius:16px}
+#tyrano_base.hk-ui-a .hk-thought-quote{color:#8a6250}
+#tyrano_base.hk-ui-a .hk-toast{background:#fffaf3; color:#c2553a; border:2px solid #f2b694}
+#tyrano_base.hk-ui-a .hk-card{background:linear-gradient(180deg,#fffaf3,#fff3e7); border-radius:24px; border:2px solid #f2c9b0; color:#4a3226}
+#tyrano_base.hk-ui-a .hk-card h2{font-family:"Yu Mincho","游明朝",serif; border-bottom:2px solid #f2c9b0; padding-bottom:6px}
+#tyrano_base.hk-ui-a .hk-card h3{color:#c2553a}
+#tyrano_base.hk-ui-a .hk-sub,#tyrano_base.hk-ui-a .hk-card small,#tyrano_base.hk-ui-a .hk-preview-empty{color:#8a6250}
+#tyrano_base.hk-ui-a .hk-place,#tyrano_base.hk-ui-a .hk-hero,#tyrano_base.hk-ui-a .hk-preview{border-color:#f2d6c4; border-radius:14px; color:#4a3226}
+#tyrano_base.hk-ui-a .hk-place:hover,#tyrano_base.hk-ui-a .hk-place.sel{border-color:#e8735a; background:#fff1e8}
+#tyrano_base.hk-ui-a .hk-place.home{background:#fdf3ea}
+#tyrano_base.hk-ui-a .hk-preview-body h3{color:#4a3226}
+#tyrano_base.hk-ui-a .hk-btn{border-radius:999px; border-color:#f2c9b0; color:#4a3226}
+#tyrano_base.hk-ui-a .hk-btn.main{background:#e8735a; border-color:#e8735a; color:#fff}
+#tyrano_base.hk-ui-a .hk-lv{background:#fde1d3; color:#a5472e}
+#tyrano_base.hk-ui-a .hk-hearts{color:#e8735a}
+#tyrano_base.hk-ui-a .hk-gauge{background:#f7e3d6}
+#tyrano_base.hk-ui-a .hk-gauge i{background:linear-gradient(90deg,#f3b562,#e8735a)}
+#tyrano_base.hk-ui-a .hk-gauge-note.ready{color:#c2553a}
+#tyrano_base.hk-ui-a .hk-phone{background:#fff; border-color:#f2d6c4; color:#4a3226; border-radius:14px}
+#tyrano_base.hk-ui-a .hk-phone b{color:#c2553a}
+#tyrano_base.hk-ui-a .glink_button{background:linear-gradient(180deg,#fffaf3,#fff0e2) !important; border:2px solid #f2b694 !important; color:#4a3226 !important; border-radius:999px !important; box-shadow:0 6px 14px rgba(90,40,20,.22) !important; text-shadow:none !important; font-family:"Yu Gothic Medium","Yu Gothic",sans-serif !important}
+#tyrano_base.hk-ui-a .glink_button:hover{border-color:#e8735a !important; background:#fff1e8 !important}
+
+/* ---------- B：メッセージアプリ風 ---------- */
+#tyrano_base.hk-ui-b .message0_fore .message_outer{background:#fff !important; opacity:1 !important; border-radius:28px; box-shadow:0 10px 26px rgba(20,40,80,.22)}
+#tyrano_base.hk-ui-b .message0_fore .message_outer::before{content:''; position:absolute; left:66px; top:-9px; width:20px; height:20px; background:#fff; transform:rotate(45deg); border-radius:3px}
+#tyrano_base.hk-ui-b .message0_fore .message_inner{padding-top:34px !important}
+#tyrano_base.hk-ui-b .message0_fore .message_inner,#tyrano_base.hk-ui-b .message0_fore .message_inner *{color:#1d2433 !important; text-shadow:none !important; font-family:"Yu Gothic UI","Meiryo UI","Yu Gothic",sans-serif !important}
+#tyrano_base.hk-ui-b .chara_name_area{top:440px !important; left:50px !important; margin:0 !important; z-index:1002 !important; padding:4px 20px 4px 50px !important; border-radius:999px; background:rgba(29,36,51,.62);
+  color:#fff !important; font-size:20px !important; font-family:"Yu Gothic UI","Meiryo UI",sans-serif !important}
+#tyrano_base.hk-ui-b .chara_name_area::before{content:''; position:absolute; left:7px; top:50%; width:32px; height:32px; margin-top:-16px; border-radius:50%; background:linear-gradient(135deg,#7cc6ff,#3d8bfd); box-shadow:0 0 0 2px #fff}
+#tyrano_base.hk-ui-b .chara_name_area:empty{display:none}
+#tyrano_base.hk-ui-b .hk-hud{left:0; top:0; width:1280px; min-width:0; box-sizing:border-box; display:flex; align-items:center; gap:18px; padding:6px 24px; border-radius:0; background:rgba(255,255,255,.9); color:#1d2433; font-size:17px; box-shadow:0 1px 0 rgba(20,40,80,.12)}
+#tyrano_base.hk-ui-b .hk-hud-top{order:-1; gap:8px}
+#tyrano_base.hk-ui-b .hk-hud-time{font-size:22px}
+#tyrano_base.hk-ui-b .hk-hud-label,#tyrano_base.hk-ui-b .hk-hud-place{opacity:.75}
+#tyrano_base.hk-ui-b .hk-hud-place::before{content:'📍'; margin-right:4px}
+#tyrano_base.hk-ui-b .hk-hud::after{content:'📶　🔋 86%'; margin-left:auto; font-size:15px; opacity:.7}
+#tyrano_base.hk-ui-b .hk-input{top:370px; background:#f4f6fa; border:none; border-radius:999px; padding:8px 10px 8px 22px; box-shadow:0 8px 20px rgba(20,40,80,.22)}
+#tyrano_base.hk-ui-b .hk-input input{border:none; background:#fff; border-radius:999px; box-shadow:inset 0 0 0 1.5px #dde3ee}
+#tyrano_base.hk-ui-b .hk-input button{background:#3d8bfd; border-radius:999px}
+#tyrano_base.hk-ui-b .hk-input button.hk-hint,#tyrano_base.hk-ui-b .hk-input button.hk-end{background:#fff; color:#3d8bfd; border:1.5px solid #bcd5fb}
+#tyrano_base.hk-ui-b .hk-left{color:#5a6475}
+#tyrano_base.hk-ui-b .hk-left i{background:#3d8bfd}
+#tyrano_base.hk-ui-b .hk-left i.used{background:#d3dae6}
+#tyrano_base.hk-ui-b .hk-thought{bottom:360px; left:auto; right:40px; width:430px; background:#3d8bfd; color:#fff; border:none; border-radius:22px 22px 6px 22px; box-shadow:0 6px 16px rgba(20,40,80,.22)}
+#tyrano_base.hk-ui-b .hk-thought-quote{color:rgba(255,255,255,.8)}
+#tyrano_base.hk-ui-b .hk-toast{top:58px; background:rgba(255,255,255,.97); color:#1d2433; border-radius:18px; box-shadow:0 10px 24px rgba(20,40,80,.25)}
+#tyrano_base.hk-ui-b .hk-toast::before{content:'🔔 '}
+#tyrano_base.hk-ui-b .hk-card{background:#f4f6fa; border-radius:28px; color:#1d2433; font-family:"Yu Gothic UI","Meiryo UI","Yu Gothic",sans-serif}
+#tyrano_base.hk-ui-b .hk-card h3{color:#3d8bfd; letter-spacing:.02em}
+#tyrano_base.hk-ui-b .hk-sub,#tyrano_base.hk-ui-b .hk-card small,#tyrano_base.hk-ui-b .hk-preview-empty{color:#5a6475}
+#tyrano_base.hk-ui-b .hk-place,#tyrano_base.hk-ui-b .hk-hero,#tyrano_base.hk-ui-b .hk-preview{border:none; border-radius:18px; background:#fff; box-shadow:0 2px 8px rgba(20,40,80,.1); color:#1d2433}
+#tyrano_base.hk-ui-b .hk-place:hover,#tyrano_base.hk-ui-b .hk-place.sel{background:#eaf2ff; box-shadow:inset 0 0 0 2px #3d8bfd}
+#tyrano_base.hk-ui-b .hk-place.home{background:#fbfcfe}
+#tyrano_base.hk-ui-b .hk-preview-body h3{color:#1d2433}
+#tyrano_base.hk-ui-b .hk-btn{border-radius:999px; border-color:#dde3ee; color:#1d2433}
+#tyrano_base.hk-ui-b .hk-btn.main{background:#3d8bfd; border-color:#3d8bfd; color:#fff}
+#tyrano_base.hk-ui-b .hk-lv{background:#e3efff; color:#2a6bc0}
+#tyrano_base.hk-ui-b .hk-hearts{color:#ff6f91}
+#tyrano_base.hk-ui-b .hk-gauge{background:#e6ebf3}
+#tyrano_base.hk-ui-b .hk-gauge i{background:#3d8bfd}
+#tyrano_base.hk-ui-b .hk-gauge-note.ready{color:#2a6bc0}
+#tyrano_base.hk-ui-b .hk-phone{background:#fff; border:none; border-radius:18px 18px 18px 6px; color:#1d2433; box-shadow:0 2px 8px rgba(20,40,80,.1)}
+#tyrano_base.hk-ui-b .hk-phone b{color:#3d8bfd}
+#tyrano_base.hk-ui-b .glink_button{background:#fff !important; border:none !important; color:#1d2433 !important; border-radius:999px !important; box-shadow:0 6px 16px rgba(20,40,80,.22) !important; text-shadow:none !important; font-family:"Yu Gothic UI","Meiryo UI",sans-serif !important}
+#tyrano_base.hk-ui-b .glink_button:hover{background:#eaf2ff !important; box-shadow:inset 0 0 0 2px #3d8bfd,0 6px 16px rgba(20,40,80,.22) !important}
+
+/* ---------- C：ノート・手帳風（罫線は文字の行の間隔 41px に合わせ、各行の文字のすぐ下に来るようにずらす） ---------- */
+/* メッセージ枠：ノートの紙のカードを2枚重ねる（.message_outer の ::before と ::after）。前のカードに文字が出て、後ろのカードは薄い青で少しずれて見える。
+   セリフが進むたびに（host.js の HK.flipCard が #tyrano_base の hk-card-b を付けたり外したりする）、2枚が前と後ろを入れ替える */
+#tyrano_base.hk-ui-c .message0_fore .message_outer{opacity:1 !important; background:transparent !important; box-shadow:none !important; border:0 !important}
+#tyrano_base.hk-ui-c .message0_fore .message_outer::before,#tyrano_base.hk-ui-c .message0_fore .message_outer::after{content:''; position:absolute; inset:0; border-radius:6px; transform-origin:50% 50%;
+  background-color:#fdfbf4; box-shadow:0 8px 20px rgba(0,0,0,.28);
+  background-image:radial-gradient(circle at 9px 9px,#7a756a 0 5px,transparent 6px),linear-gradient(90deg,transparent 86px,rgba(220,90,90,.5) 86px,rgba(220,90,90,.5) 88px,transparent 88px),repeating-linear-gradient(180deg,transparent 0 39px,rgba(110,140,190,.32) 39px 41px);
+  background-size:44px 18px,auto,auto; background-repeat:repeat-x,no-repeat,repeat; background-position:40px 4px,0 0,0 -14px}
+/* 画面いっぱいの文章（*msg_full）：文字の始まる高さが違うので、罫線を文字のすぐ下に来るようにずらす */
+#tyrano_base.hk-ui-c.hk-msg-full .message0_fore .message_outer::before,#tyrano_base.hk-ui-c.hk-msg-full .message0_fore .message_outer::after{background-position:40px 4px,0 0,0 10px}
+/* 前のカード */
+#tyrano_base.hk-ui-c:not(.hk-card-b) .message0_fore .message_outer::before,#tyrano_base.hk-ui-c.hk-card-b .message0_fore .message_outer::after{z-index:2; animation:hkCardFront .44s cubic-bezier(.3,.7,.3,1)}
+/* 後ろのカード（薄い青の紙。左上にずれて、少し傾く） */
+#tyrano_base.hk-ui-c:not(.hk-card-b) .message0_fore .message_outer::after,#tyrano_base.hk-ui-c.hk-card-b .message0_fore .message_outer::before{z-index:1; background-color:#d3dff1; opacity:.62; box-shadow:none;
+  transform:translate(-18px,-16px) rotate(1.4deg); animation:hkCardBack .44s cubic-bezier(.3,.7,.3,1)}
+/* 入れ替わり：前のカードは左上に浮いてから後ろへ、後ろのカードは右下に出てから前へ（真ん中で重なりの順が変わる） */
+@keyframes hkCardFront{
+  0%{z-index:1; background-color:#d3dff1; opacity:.62; box-shadow:none; transform:translate(-18px,-16px) rotate(1.4deg)}
+  45%{z-index:1; opacity:.9; transform:translate(16px,12px) rotate(-.5deg)}
+  55%{z-index:2}
+  100%{z-index:2; background-color:#fdfbf4; opacity:1; box-shadow:0 8px 20px rgba(0,0,0,.28); transform:none}}
+@keyframes hkCardBack{
+  0%{z-index:2; background-color:#fdfbf4; opacity:1; transform:none}
+  45%{z-index:2; transform:translate(-28px,-30px) rotate(-1.2deg)}
+  55%{z-index:1}
+  100%{z-index:1; background-color:#d3dff1; opacity:.62; box-shadow:none; transform:translate(-18px,-16px) rotate(1.4deg)}}
+#tyrano_base.hk-ui-c .message0_fore .message_inner{padding-left:100px !important}
+#tyrano_base.hk-ui-c .message0_fore .message_inner,#tyrano_base.hk-ui-c .message0_fore .message_inner *{color:#2b3a55 !important; text-shadow:none !important; font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","UD デジタル 教科書体 NK-R","Yu Mincho",serif !important}
+/* 名前の札：左がとがった三角の札（時計と同じインクの紺色）。とがった所に、薄い青の三角を重ねる */
+#tyrano_base.hk-ui-c .chara_name_area{top:460px !important; left:50px !important; margin:0 !important; z-index:1002 !important; padding:7px 36px 7px 46px !important;
+  background:linear-gradient(115deg,rgba(143,163,196,.95) 0 20px,transparent 20px),linear-gradient(90deg,rgba(43,58,85,.95),rgba(59,91,140,.92) 80%,rgba(74,106,156,.88));
+  color:#fdfbf4 !important; font-size:22px !important; letter-spacing:.08em; text-shadow:none !important;
+  font-family:"UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","UD デジタル 教科書体 N-R","Yu Gothic",sans-serif !important;
+  clip-path:polygon(0 50%,28px 0,100% 0,calc(100% - 14px) 100%,28px 100%)}
+#tyrano_base.hk-ui-c .chara_name_area:empty{display:none}
+/* 時計：右上の斜めの帯（ノートのインクの紺色）。左の端に斜めの線、帯の中にうっすら罫線、上に時間帯の紙の札（下線はノートの赤い線の色）。
+   並びは「日付・曜日・時刻｜今いる所」。数字は Bahnschrift（Windows の書体）で大きく、少し傾ける */
+#tyrano_base.hk-ui-c .hk-hud{left:auto; right:0; top:26px; transform:none; min-width:0; display:flex; align-items:baseline; gap:10px; padding:13px 34px 11px 74px;
+  border-radius:0; background:none; box-shadow:none; color:#fdfbf4; isolation:isolate; line-height:1; font-size:20px;
+  font-family:"UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","UD デジタル 教科書体 N-R","Yu Gothic",sans-serif}
+#tyrano_base.hk-ui-c .hk-hud::before{content:''; position:absolute; z-index:-1; left:36px; right:-40px; top:0; bottom:0;
+  background:repeating-linear-gradient(180deg,transparent 0 20px,rgba(253,251,244,.08) 20px 22px),linear-gradient(90deg,rgba(43,58,85,.74),rgba(59,91,140,.62) 75%,rgba(74,106,156,.5));
+  transform:skewX(-22deg); transform-origin:0 100%; box-shadow:0 6px 14px rgba(20,30,50,.18); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+#tyrano_base.hk-ui-c .hk-hud::after{content:''; position:absolute; z-index:-1; left:0; top:0; bottom:0; width:30px;
+  background:repeating-linear-gradient(90deg,rgba(143,163,196,.75) 0 4px,transparent 4px 10px); transform:skewX(-22deg); transform-origin:0 100%}
+#tyrano_base.hk-ui-c .hk-hud-date,#tyrano_base.hk-ui-c .hk-hud-time,#tyrano_base.hk-ui-c .hk-hud-place{text-shadow:0 1px 3px rgba(20,30,50,.45)}
+#tyrano_base.hk-ui-c .hk-hud-top{display:contents}
+#tyrano_base.hk-ui-c .hk-hud-date{order:1; display:flex; align-items:baseline}
+#tyrano_base.hk-ui-c .hk-hud-date b,#tyrano_base.hk-ui-c .hk-hud-time{font-family:Bahnschrift,"Segoe UI",sans-serif; font-weight:700; font-style:italic; font-size:40px; letter-spacing:.01em}
+#tyrano_base.hk-ui-c .hk-hud-date small{font-size:17px; margin:0 3px 0 2px; opacity:.85}
+#tyrano_base.hk-ui-c .hk-hud-week{display:inline-grid; place-items:center; align-self:center; width:30px; height:30px; margin-left:5px; border-radius:50%; background:rgba(253,251,244,.9); color:#2b3a55; font-size:17px; text-shadow:none}
+#tyrano_base.hk-ui-c .hk-hud-week i{display:none}
+#tyrano_base.hk-ui-c .hk-hud-time{order:2; margin-left:6px}
+#tyrano_base.hk-ui-c .hk-hud-place{order:3; align-self:center; opacity:1; padding-left:14px; border-left:2px solid rgba(253,251,244,.45); font-size:20px}
+#tyrano_base.hk-ui-c .hk-hud-label{position:absolute; left:80px; top:-17px; opacity:1; padding:4px 14px 3px; background:#fdfbf4; color:#2b3a55; font-size:17px;
+  border-bottom:3px solid #e05a6a; transform:rotate(-5deg); box-shadow:0 2px 6px rgba(0,0,0,.18); opacity:.94}
+#tyrano_base.hk-ui-c .hk-hud-label:empty{display:none}
+/* 時計が右上に来るので、行き先選択・まとめのカードは少し下に出す（タイトルなど幕のない画面はそのまま） */
+#tyrano_base.hk-ui-c .hk-panel:not(.hk-clear){padding-top:100px; padding-bottom:16px}
+#tyrano_base.hk-ui-c .hk-input{top:398px; background:#fdfbf4; border:1px solid #d9d2bd; border-radius:4px; box-shadow:0 6px 14px rgba(0,0,0,.24); font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif}
+#tyrano_base.hk-ui-c .hk-input input{border:none; border-bottom:2px dashed #8fa3c4; border-radius:0; background:transparent; font-family:inherit}
+#tyrano_base.hk-ui-c .hk-input button{background:#3b5b8c; border-radius:6px; font-family:inherit}
+#tyrano_base.hk-ui-c .hk-input button.hk-hint,#tyrano_base.hk-ui-c .hk-input button.hk-end{background:transparent; color:#3b5b8c; border:2px dashed #3b5b8c}
+#tyrano_base.hk-ui-c .hk-left{color:#6a6450}
+#tyrano_base.hk-ui-c .hk-left i{background:#e05a6a}
+#tyrano_base.hk-ui-c .hk-left i.used{background:#d9d2bd}
+#tyrano_base.hk-ui-c .hk-thought{bottom:332px; right:auto; width:430px; background:#eef4ff; color:#2b3a55; border:1px solid #c9d6ee; border-left:5px solid #8fa3c4; border-radius:4px; font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif}
+#tyrano_base.hk-ui-c .hk-thought-quote{color:#5a6a85}
+#tyrano_base.hk-ui-c .hk-toast{background:#fff; color:#8a5a20; border:2px dashed #e0a060; border-radius:6px; font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif}
+#tyrano_base.hk-ui-c .hk-card{background-color:#fdfbf4; border-radius:6px; color:#2b3a55; padding-left:76px; font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif;
+  background-image:linear-gradient(90deg,transparent 54px,rgba(220,90,90,.45) 54px,rgba(220,90,90,.45) 56px,transparent 56px),repeating-linear-gradient(180deg,transparent 0 32px,rgba(110,140,190,.22) 32px 34px)}
+#tyrano_base.hk-ui-c .hk-card h2{display:inline-block; background:linear-gradient(transparent 60%,rgba(255,226,90,.75) 60%)}
+#tyrano_base.hk-ui-c .hk-card h3{color:#3b5b8c}
+#tyrano_base.hk-ui-c .hk-sub,#tyrano_base.hk-ui-c .hk-card small,#tyrano_base.hk-ui-c .hk-preview-empty{color:#6a6450}
+/* 行き先選択（手書き風）：場所は細い付せん（端に色の帯）をノートに貼ったように。色と傾きは4つずつ順番。選んだ付せんは少し引き出して赤い✓、誰もいなかった場所は赤線で消す */
+#tyrano_base.hk-ui-c .hk-map h3{display:inline-block; margin:6px 0 10px; padding:0 8px; font-size:19px; color:#3b5b8c; letter-spacing:.12em; background:linear-gradient(transparent 62%,rgba(143,190,240,.45) 62%)}
+#tyrano_base.hk-ui-c .hk-map-grid{gap:10px 26px}
+#tyrano_base.hk-ui-c .hk-place{position:relative; display:flex; align-items:baseline; gap:8px; width:100%; margin:0 0 12px; padding:7px 34px 7px 28px; border:0; border-radius:1px 3px 3px 1px;
+  background:linear-gradient(90deg,var(--tab) 0 13px,var(--note) 13px); color:#2b3a55; font-size:21px; text-align:left; opacity:1;
+  box-shadow:1px 2px 2px rgba(60,50,30,.18); transform:rotate(var(--rot)); transition:transform .15s,box-shadow .15s}
+#tyrano_base.hk-ui-c .hk-place::after{content:''; position:absolute; right:0; top:0; bottom:0; width:18px; background:linear-gradient(90deg,transparent,rgba(60,50,30,.07))}
+#tyrano_base.hk-ui-c .hk-place:nth-of-type(4n+1){--note:#fff3a6; --tab:#efcf3e; --rot:-1.2deg}
+#tyrano_base.hk-ui-c .hk-place:nth-of-type(4n+2){--note:#ffdae3; --tab:#f095ad; --rot:.9deg}
+#tyrano_base.hk-ui-c .hk-place:nth-of-type(4n+3){--note:#d8e9ff; --tab:#86b2e8; --rot:-.5deg}
+#tyrano_base.hk-ui-c .hk-place:nth-of-type(4n+4){--note:#ddf3d3; --tab:#8ccb77; --rot:1.4deg}
+/* 2列目（町）は色と傾きを2つずらして、となりの付せんと同じ色が並ばないようにする */
+#tyrano_base.hk-ui-c .hk-map-grid > div:nth-child(2) .hk-place:nth-of-type(4n+1){--note:#d8e9ff; --tab:#86b2e8; --rot:.7deg}
+#tyrano_base.hk-ui-c .hk-map-grid > div:nth-child(2) .hk-place:nth-of-type(4n+2){--note:#ddf3d3; --tab:#8ccb77; --rot:-1deg}
+#tyrano_base.hk-ui-c .hk-map-grid > div:nth-child(2) .hk-place:nth-of-type(4n+3){--note:#fff3a6; --tab:#efcf3e; --rot:1.3deg}
+#tyrano_base.hk-ui-c .hk-map-grid > div:nth-child(2) .hk-place:nth-of-type(4n+4){--note:#ffdae3; --tab:#f095ad; --rot:-.6deg}
+#tyrano_base.hk-ui-c .hk-place:hover,#tyrano_base.hk-ui-c .hk-place:focus-visible{background:linear-gradient(90deg,var(--tab) 0 13px,var(--note) 13px); transform:rotate(var(--rot)) translateX(6px); box-shadow:2px 4px 6px rgba(60,50,30,.22)}
+#tyrano_base.hk-ui-c .hk-place.sel{background:linear-gradient(90deg,var(--tab) 0 13px,var(--note) 13px); transform:rotate(0deg) translateX(16px); box-shadow:3px 6px 10px rgba(60,50,30,.26)}
+#tyrano_base.hk-ui-c .hk-place.sel::before{content:'✓'; position:absolute; right:10px; top:50%; transform:translateY(-55%) rotate(8deg); color:#e05a6a; font-size:28px; font-weight:700; line-height:1}
+#tyrano_base.hk-ui-c .hk-place.home{background:linear-gradient(90deg,var(--tab) 0 13px,var(--note) 13px)}
+#tyrano_base.hk-ui-c .hk-place.tried,#tyrano_base.hk-ui-c .hk-place:disabled{--note:#eeeae0; --tab:#cfc8b8; color:#8a8474; cursor:not-allowed; background:linear-gradient(90deg,var(--tab) 0 13px,var(--note) 13px)}
+#tyrano_base.hk-ui-c .hk-place b{white-space:nowrap}
+#tyrano_base.hk-ui-c .hk-place.tried,#tyrano_base.hk-ui-c .hk-place:disabled{padding-right:12px}
+#tyrano_base.hk-ui-c .hk-place.tried b{text-decoration:line-through; text-decoration-color:#e05a6a; text-decoration-thickness:2px}
+#tyrano_base.hk-ui-c .hk-place small{display:inline; white-space:nowrap; font-size:13px; color:#8a8474}
+/* くわしい説明：チェキ（インスタントカメラ）の写真。白いふちで下が広い。上にマスキングテープ、写真の下に場所の名前と説明を書いたように */
+#tyrano_base.hk-ui-c .hk-preview{position:relative; overflow:visible; border:0; border-radius:2px; background:#fff; padding:14px 14px 0; box-shadow:0 8px 18px rgba(40,30,20,.28); transform:rotate(1.6deg)}
+#tyrano_base.hk-ui-c .hk-preview::before{content:''; position:absolute; z-index:2; left:50%; top:-13px; width:116px; height:28px; margin-left:-58px; transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 6px,transparent 6px 12px),rgba(255,186,105,.72)}
+#tyrano_base.hk-ui-c .hk-preview img{filter:saturate(.9) contrast(1.03)}
+#tyrano_base.hk-ui-c .hk-preview-body{position:relative; gap:6px; padding:12px 6px 20px}
+#tyrano_base.hk-ui-c .hk-preview-body h3{justify-self:start; font-size:27px; color:#2b3a55; transform:rotate(-1.5deg)}
+#tyrano_base.hk-ui-c .hk-preview-body p{font-size:17px; line-height:1.55; color:#4a5670; min-height:3.1em}
+/* 「ここに行く」：写真の右下に貼った、濃いめの付せん */
+#tyrano_base.hk-ui-c .hk-preview .hk-btn.main{justify-self:end; margin:0 -34px -4px 0; padding:9px 30px 9px 34px; border:0; border-radius:1px 3px 3px 1px;
+  background:linear-gradient(90deg,#e8735a 0 14px,#ffc4b6 14px); color:#5a2a1e; font-size:21px; font-weight:700; transform:rotate(-3deg); box-shadow:2px 3px 6px rgba(60,40,30,.28); transition:transform .15s}
+#tyrano_base.hk-ui-c .hk-preview .hk-btn.main::after{content:'　→'}
+#tyrano_base.hk-ui-c .hk-preview .hk-btn.main:hover{transform:rotate(-3deg) translateX(5px) scale(1.04)}
+/* まだ選んでいないとき：写真の所は空いたまま */
+#tyrano_base.hk-ui-c .hk-preview-empty{display:grid; place-items:center; aspect-ratio:16/9; margin-bottom:60px; padding:20px; font-size:18px; color:#8a8474;
+  background:repeating-linear-gradient(45deg,#f2efe7 0 10px,#ebe7dc 10px 20px)}
+#tyrano_base.hk-ui-c .hk-hero{position:relative; background:#fff; border:1px solid #d9d2bd; border-radius:3px; box-shadow:0 3px 8px rgba(0,0,0,.14); color:#2b3a55}
+#tyrano_base.hk-ui-c .hk-hero::before{content:''; position:absolute; left:50%; top:-9px; width:64px; height:18px; margin-left:-32px; background:rgba(255,186,105,.8); transform:rotate(-3deg)}
+#tyrano_base.hk-ui-c .hk-btn{border-radius:255px 15px 225px 15px/15px 225px 15px 255px; border-color:#2b3a55; color:#2b3a55; font-family:inherit}
+#tyrano_base.hk-ui-c .hk-btn.main{background:#3b5b8c; border-color:#3b5b8c; color:#fff}
+#tyrano_base.hk-ui-c .hk-lv{background:rgba(255,186,105,.6); color:#5a3a1a}
+#tyrano_base.hk-ui-c .hk-hearts{color:#e05a6a}
+#tyrano_base.hk-ui-c .hk-gauge{background:#ece6d3}
+#tyrano_base.hk-ui-c .hk-gauge i{background:#3b5b8c}
+#tyrano_base.hk-ui-c .hk-gauge-note.ready{color:#3b5b8c}
+#tyrano_base.hk-ui-c .hk-phone{background:#fff; border:1px solid #d9d2bd; border-left:5px solid #8fa3c4; border-radius:3px; color:#2b3a55}
+#tyrano_base.hk-ui-c .hk-phone b{color:#3b5b8c}
+#tyrano_base.hk-ui-c .glink_button{background:#fdfbf4 !important; border:2px solid #2b3a55 !important; color:#2b3a55 !important; border-radius:255px 15px 225px 15px/15px 225px 15px 255px !important;
+  box-shadow:3px 4px 0 rgba(43,58,85,.25) !important; text-shadow:none !important; font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif !important}
+#tyrano_base.hk-ui-c .glink_button:hover{background:rgba(255,226,90,.6) !important}
+
+/* ---------- 案C：時間が流れる演出（host.js の HK.flowC）。画面は 1280×720 ----------
+   暗い紺の画面 → 細い線が上下に開いて青い帯 → 日付・時・分が出る → 分が斜めの線に沿って流れ、59分を超えると時が切り替わる */
+.hk-flowc{position:absolute; inset:0; overflow:hidden; pointer-events:auto; cursor:pointer; opacity:0; transition:opacity .35s; color:#fdfbf4;
+  background:radial-gradient(ellipse at 50% 45%,#26304a 0%,#1a2135 60%,#121828 100%); font-variant-numeric:tabular-nums}
+.hk-flowc.on{opacity:1}
+.hk-fc-band{position:absolute; left:-260px; top:300px; width:1800px; height:180px; transform:rotate(17deg) scaleY(.012); transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  background:repeating-linear-gradient(180deg,transparent 0 28px,rgba(253,251,244,.06) 28px 30px),linear-gradient(90deg,#33538a,#3d67a8 55%,#4a76b8); box-shadow:0 0 0 1px rgba(253,251,244,.18)}
+.hk-flowc.open .hk-fc-band{transform:rotate(17deg) scaleY(1)}
+.hk-fc-line{position:absolute; left:420px; top:740px; width:1100px; height:2px; background:rgba(253,251,244,.85); transform-origin:0 50%; transform:rotate(-35.2deg) scaleX(0); transition:transform .6s .15s cubic-bezier(.2,.8,.2,1)}
+.hk-flowc.open .hk-fc-line{transform:rotate(-35.2deg) scaleX(1)}
+.hk-fc-date{position:absolute; left:96px; top:192px; display:grid; gap:6px; opacity:0; transform:translateX(-20px); transition:opacity .4s,transform .4s}
+.hk-fc-day{font:700 26px "Yu Gothic",YuGothic,Meiryo,sans-serif}
+.hk-fc-day span{display:inline-flex; align-items:baseline; gap:2px}
+.hk-fc-day b{font:700 46px/1 Bahnschrift,"Segoe UI",sans-serif; margin:0 2px}
+.hk-fc-day i{display:inline-grid; place-items:center; align-self:center; width:34px; height:34px; margin-left:8px; border-radius:50%; background:#fdfbf4; color:#2b3a55; font:700 19px "Yu Gothic",sans-serif; font-style:normal}
+.hk-fc-cap{font:700 24px "Yu Gothic",YuGothic,Meiryo,sans-serif; color:#cdd8ec; letter-spacing:.12em}
+.hk-fc-hour{position:absolute; left:262px; top:112px; font:700 250px/1 Bahnschrift,"Segoe UI",sans-serif; letter-spacing:-.02em; opacity:0; transform:translateX(-24px);
+  transition:opacity .4s .08s,transform .4s .08s; text-shadow:0 6px 18px rgba(0,0,0,.25)}
+.hk-fc-hour span,.hk-fc-day span{will-change:transform}
+.hk-fc-hour span{display:inline-block}
+.hk-fc-hour span.flip,.hk-fc-day span.flip{animation:hkFcFlip .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes hkFcFlip{from{transform:translateY(-34px); opacity:0} to{transform:none; opacity:1}}
+.hk-fc-mins{position:absolute; inset:0; opacity:0; transition:opacity .4s .12s}
+.hk-fc-min{position:absolute; transform:translate(-100%,-50%); font:700 64px/1 Bahnschrift,"Segoe UI",sans-serif; white-space:nowrap}
+.hk-fc-min.cur::after{content:''; position:absolute; left:4px; right:2px; bottom:-9px; height:6px; background:#e05a6a}
+.hk-fc-limit{position:absolute; left:1000px; top:452px; color:rgba(190,206,232,.22); opacity:0; transition:opacity .6s .3s; white-space:nowrap}
+.hk-fc-limit small{display:block; font:700 20px "Yu Gothic",sans-serif; letter-spacing:.3em; color:rgba(190,206,232,.45)}
+.hk-fc-limit b{font:700 210px/1 Bahnschrift,"Segoe UI",sans-serif}
+.hk-fc-limit b.word{font:700 110px/1.3 "Yu Gothic",sans-serif}
+.hk-fc-limit span{font:700 44px "Yu Gothic",sans-serif; margin-left:6px}
+.hk-flowc.run .hk-fc-date,.hk-flowc.run .hk-fc-hour{opacity:1; transform:none}
+.hk-flowc.run .hk-fc-mins,.hk-flowc.run .hk-fc-limit{opacity:1}
+.hk-fc-caption{position:absolute; left:80px; bottom:52px; font:24px "UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif; color:rgba(253,251,244,.85); opacity:0; transform:translateY(8px); transition:opacity .5s,transform .5s}
+.hk-flowc.done .hk-fc-caption{opacity:1; transform:none}
+
+/* ---------- 案C：1日のまとめ（手書き風。行き先選択と同じノート・付せん・テープ）。その日のことを、上から順に1枚ずつノートに貼っていく ----------
+   順番は host.js の showSummary が付ける --i（.hk-paste）。見出しはペンで書くように左から、カードと付せんは上から落ちてきて貼りつく。クリック（hk-skip）で全部すぐに出す */
+#tyrano_base.hk-ui-c .hk-summary .hk-paste{animation:hkPaste .55s cubic-bezier(.2,1.25,.4,1) both; animation-delay:calc(var(--i,0) * .22s + .15s)}
+#tyrano_base.hk-ui-c .hk-summary h2.hk-paste,#tyrano_base.hk-ui-c .hk-summary .hk-sub.hk-paste,#tyrano_base.hk-ui-c .hk-summary h3.hk-paste{animation-name:hkWrite; animation-duration:.6s; animation-timing-function:ease-out}
+#tyrano_base.hk-ui-c .hk-summary.hk-skip .hk-paste,#tyrano_base.hk-ui-c .hk-summary.hk-skip .hk-gauge i{animation:none}
+@keyframes hkPaste{0%{opacity:0; transform:translate(-8px,-30px) rotate(-7deg) scale(1.08)} 55%{opacity:1} 100%{opacity:1; transform:rotate(var(--rot,0deg))}}
+@keyframes hkWrite{from{clip-path:inset(0 100% 0 0)} to{clip-path:inset(0 0 0 0)}}
+/* 見出し */
+#tyrano_base.hk-ui-c .hk-summary h3{display:inline-block; margin:12px 0 8px; padding:0 8px; font-size:19px; color:#3b5b8c; letter-spacing:.12em; background:linear-gradient(transparent 62%,rgba(143,190,240,.45) 62%)}
+/* 3人のカード：白いカードをテープで留める（テープの色はヒロインごと）。仲良し度は赤いハンコ、ゲージは鉛筆で塗ったように伸びる */
+#tyrano_base.hk-ui-c .hk-summary .hk-heroes{gap:24px; margin:16px 0 4px}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero{--rot:-1.2deg; padding:20px 14px 12px; gap:6px; border:0; border-radius:2px; background:#fff; box-shadow:0 4px 10px rgba(40,30,20,.2); transform:rotate(var(--rot))}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero:nth-child(2){--rot:1deg}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero:nth-child(3){--rot:-.5deg}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero-mizuki::before{background:rgba(143,189,232,.85)}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero-miyako::before{background:rgba(240,154,184,.85)}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero-reika::before{background:rgba(183,155,227,.85)}
+#tyrano_base.hk-ui-c .hk-summary .hk-hero b{font-size:22px}
+#tyrano_base.hk-ui-c .hk-summary .hk-lv{position:absolute; right:10px; top:14px; padding:0 8px; border:2px solid #e05a6a; border-radius:6px; background:transparent; color:#e05a6a; font-size:15px; font-weight:700; transform:rotate(-8deg); opacity:.9}
+#tyrano_base.hk-ui-c .hk-summary .hk-hearts{font-size:20px}
+#tyrano_base.hk-ui-c .hk-summary .hk-gauge{height:9px; border-radius:2px; background:#ece6d3}
+#tyrano_base.hk-ui-c .hk-summary .hk-gauge i{border-radius:2px; transform-origin:0 50%; background:repeating-linear-gradient(135deg,#3b5b8c 0 3px,#6a8cc2 3px 6px);
+  animation:hkGauge .8s ease-out both; animation-delay:calc(var(--i,0) * .22s + .7s)}
+@keyframes hkGauge{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+#tyrano_base.hk-ui-c .hk-summary .hk-gauge-note.ready{color:#e05a6a; font-weight:700}
+#tyrano_base.hk-ui-c .hk-summary .hk-gauge-note.ready::before{content:'★ '}
+/* 届いたメッセージ：細い付せん（色はヒロインごと） */
+#tyrano_base.hk-ui-c .hk-summary .hk-msgs{gap:12px}
+#tyrano_base.hk-ui-c .hk-summary .hk-phone{--rot:-.6deg; --note:#eef5ff; --tab:#86b2e8; position:relative; padding:9px 18px 9px 30px; border:0; border-radius:1px 3px 3px 1px;
+  background:linear-gradient(90deg,var(--tab) 0 13px,var(--note) 13px); color:#2b3a55; box-shadow:1px 2px 3px rgba(60,50,30,.18); transform:rotate(var(--rot))}
+#tyrano_base.hk-ui-c .hk-summary .hk-phone:nth-child(even){--rot:.7deg}
+#tyrano_base.hk-ui-c .hk-summary .hk-msg-mizuki{--note:#e3f0ff; --tab:#8fbde8}
+#tyrano_base.hk-ui-c .hk-summary .hk-msg-miyako{--note:#ffe3ec; --tab:#f09ab8}
+#tyrano_base.hk-ui-c .hk-summary .hk-msg-reika{--note:#efe7ff; --tab:#b79be3}
+#tyrano_base.hk-ui-c .hk-summary .hk-phone b{font-size:15px; color:#3b5b8c}
+/* 「次の日へ」：行き先選択の「ここに行く」と同じ、濃いめの付せん */
+#tyrano_base.hk-ui-c .hk-summary .hk-foot{--rot:-2deg}
+#tyrano_base.hk-ui-c .hk-summary .hk-btn.main{padding:9px 30px 9px 34px; border:0; border-radius:1px 3px 3px 1px; background:linear-gradient(90deg,#e8735a 0 14px,#ffc4b6 14px); color:#5a2a1e; font-size:21px; font-weight:700;
+  box-shadow:2px 3px 6px rgba(60,40,30,.28); transition:transform .15s}
+#tyrano_base.hk-ui-c .hk-summary .hk-btn.main::after{content:'　→'}
+#tyrano_base.hk-ui-c .hk-summary .hk-btn.main:hover{transform:translateX(5px) scale(1.04)}
+
+/* =========================================================
+   メニュー・セーブ・ロードの画面（data/others/houkago/sysview/ のひな形。動きは host.js の HK.svSetup）
+   背景は大きなノートを開いた形（.hk-sv-note）。一覧の1行ずつは小さいメモの紙、右はチェキの写真
+   ティラノの tyrano.css にもとの見た目（.area_save_list・.save_list_item_thumb など）があるので、.hk-sv を付けて上書きする
+   ========================================================= */
+.hk-sv{position:absolute; inset:0; overflow:hidden; color:#2b3a55; font-size:18px; line-height:1.4;
+  font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif}
+.hk-sv button{font:inherit; cursor:pointer}
+.hk-sv-bg{position:absolute; inset:0}
+/* --- 背景：木の机の上に開いたノート（絵：img/menu_notebook.png。1672×941 を画面いっぱいに縮める。2026-10-17 に差し替え）。
+   ゲーム画面の大きさで、左ページは横約150〜625、右ページは横約650〜1135、縦は64〜641（下に向かって少し広がる形）。
+   左ページの赤い余白線は横約215（上）〜201（下）、リングは横612〜666、罫線は約26pxおき --- */
+.hk-sv-note .hk-sv-bg{background:#121828 url("img/menu_notebook.png") center/cover no-repeat; animation:hkSvBgIn .45s ease-out backwards}
+@keyframes hkSvIn{from{opacity:0; transform:translateY(16px)}}
+@keyframes hkSvBgIn{from{opacity:0; transform:scale(1.025)}}
+.hk-sv-again .hk-sv-bg{animation:none}
+/* --- 見出し：大きな影の英語（MAIL の場所）と、紺の三角の札 --- */
+.hk-sv-head{position:absolute; z-index:2; left:176px; top:84px; animation:hkSvIn .4s .15s ease-out backwards}
+/* 見出しの英語は、机とノートにまたがって落ちる大きな影（うすく透ける暗い色・少しぼかす）。一覧・札・写真より奥。左から差し込むように出る */
+.hk-sv-big{position:absolute; left:-170px; top:-4px; display:block; white-space:nowrap; pointer-events:none;
+  font:italic 900 152px/1 Bahnschrift,"Segoe UI",sans-serif; letter-spacing:-.01em; color:rgba(18,22,40,.26);
+  transform:rotate(-7deg) skewX(-10deg); transform-origin:0 100%; filter:blur(1.2px); animation:hkSvShadow .6s ease-out backwards}
+@keyframes hkSvShadow{from{opacity:0; transform:translateX(-50px) rotate(-7deg) skewX(-10deg)}}
+.hk-sv-tag{position:absolute; left:160px; top:54px; padding:6px 30px 6px 42px; white-space:nowrap; color:#fdfbf4; background:linear-gradient(90deg,#2b3a55,#3b5b8c);
+  font:700 20px "UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","Yu Gothic",sans-serif; clip-path:polygon(0 50%,24px 0,100% 0,calc(100% - 12px) 100%,24px 100%)}
+/* --- セーブの一覧（1行ずつ小さいメモの紙。合わせた行は白く浮き上がって紺のふち） --- */
+.hk-sv .area_save_list.hk-sv-list{position:absolute; z-index:2; left:182px; top:180px; width:428px; height:464px; margin:0; overflow-y:auto; transform:none; scrollbar-width:none}
+.hk-sv .hk-sv-list::-webkit-scrollbar{display:none}
+.hk-sv-ul{list-style:none; margin:0; padding:8px 24px 8px 32px; display:grid; gap:10px}
+.hk-sv-item{--rot:-.4deg; position:relative; display:grid; grid-template-columns:136px 1fr; align-items:center; height:78px; padding-right:12px; border-radius:3px; cursor:pointer;
+  background:repeating-linear-gradient(180deg,transparent 0 26px,rgba(110,140,190,.16) 26px 27px),#f3efe4; box-shadow:0 2px 4px rgba(40,30,20,.16);
+  transform:rotate(var(--rot)); transition:transform .15s,background-color .15s,box-shadow .15s;
+  animation:hkPaste .45s cubic-bezier(.2,1.25,.4,1) backwards; animation-delay:calc(var(--i,0) * .07s + .35s)}
+.hk-sv-item:nth-child(even){--rot:.4deg}
+.hk-sv-item.sel{background:repeating-linear-gradient(180deg,transparent 0 26px,rgba(110,140,190,.16) 26px 27px),#fff; box-shadow:0 0 0 3px #3b5b8c,0 8px 14px rgba(40,30,20,.25); transform:translateX(10px)}
+.hk-sv .save_list_item_thumb.hk-sv-thumb{display:block; width:136px; height:78px; margin:0; padding:0; box-sizing:border-box; overflow:hidden; border-radius:3px 0 0 3px;
+  background:repeating-linear-gradient(45deg,#e4ded0 0 8px,#ece7da 8px 16px); clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}
+.hk-sv .save_list_item_thumb.hk-sv-thumb img{display:block; width:100%; height:100%; margin:0; padding:0; object-fit:cover}
+.hk-sv-thumb:empty::after{content:'NO DATA'; display:grid; place-items:center; height:100%; padding-right:26px; font:italic 700 15px Bahnschrift,sans-serif; color:#a49c8b}
+.hk-sv-info{display:grid; gap:4px; min-width:0; padding-left:4px}
+.hk-sv-meta{display:flex; align-items:baseline; gap:10px; padding-bottom:3px; border-bottom:2px solid rgba(59,91,140,.3)}
+.hk-sv-no{font:italic 700 19px Bahnschrift,"Segoe UI",sans-serif; color:#3b5b8c}
+.hk-sv .save_list_item_date{display:inline; width:auto; margin:0; padding:0; font-size:14px; color:#6a7489}
+.hk-sv .save_list_item_date:empty::before{content:'まだセーブしていない'}
+.hk-sv .save_list_item_text.hk-sv-title{display:block; width:auto; margin:0; padding:0; font-size:20px; color:#2b3a55; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hk-sv-title:empty::before{content:'― 空き ―'; color:#9a9384}
+.hk-sv-badge{display:none; position:absolute; z-index:1; left:-24px; top:50%; width:34px; height:34px; margin-top:-17px; border-radius:50%; background:#3b5b8c; color:#fff;
+  font:700 22px/34px Bahnschrift,sans-serif; text-align:center; box-shadow:0 0 0 3px #fdfbf4}
+.hk-sv-item.newest .hk-sv-badge{display:block}
+/* --- 右：合わせたセーブのチェキの写真 --- */
+.hk-sv-preview{position:absolute; z-index:2; left:694px; top:148px; width:400px; padding:14px 14px 18px; background:#fff; box-shadow:0 10px 22px rgba(40,30,20,.3); transform:rotate(2deg);
+  animation:hkSvIn .45s .3s ease-out backwards}
+.hk-sv-preview::before{content:''; position:absolute; left:50%; top:-13px; width:116px; height:28px; margin-left:-58px; transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 6px,transparent 6px 12px),rgba(255,186,105,.72)}
+.hk-sv-preview.pop{animation:hkSvPop .25s ease-out}
+@keyframes hkSvPop{from{opacity:.6; transform:rotate(2deg) translateY(-6px)} to{opacity:1; transform:rotate(2deg)}}
+.hk-sv-photo{display:grid; place-items:center; aspect-ratio:16/9; overflow:hidden; color:#8a8474; background:repeating-linear-gradient(45deg,#f2efe7 0 10px,#ebe7dc 10px 20px)}
+.hk-sv-photo img{display:block; width:100%; height:100%; object-fit:cover}
+.hk-sv-ptitle{margin:12px 4px 2px; font-size:23px; color:#2b3a55}
+.hk-sv-pdate{margin:0 4px; font-size:15px; color:#6a7489; min-height:1.4em}
+/* --- とじる（濃いめの付せん） --- */
+.hk-sv .hk-sv-close{position:absolute; z-index:3; right:112px; top:80px; padding:8px 26px 8px 32px; border:0; border-radius:1px 3px 3px 1px; color:#5a2a1e; font-weight:700; font-size:19px;
+  background:linear-gradient(90deg,#e8735a 0 12px,#ffc4b6 12px); transform:rotate(2deg); box-shadow:2px 3px 6px rgba(60,40,30,.28); transition:transform .15s}
+.hk-sv .hk-sv-close:hover{transform:rotate(2deg) translateX(-4px) scale(1.04)}
+/* --- メニュー：付せんの項目と、いまの場面のメモ --- */
+.hk-sv .display_menu.hk-sv-menubody{position:absolute; inset:0; width:auto; height:auto; margin:0; padding:0; background:none}
+.hk-sv-menulist{position:absolute; z-index:2; left:206px; top:186px; width:370px; display:grid; gap:16px}
+.hk-sv .hk-sv-mi{--rot:-1deg; --note:#fff3a6; --tab:#efcf3e; padding:11px 30px 11px 38px; border:0; border-radius:1px 3px 3px 1px; color:#2b3a55; font-size:26px; text-align:left;
+  background:linear-gradient(90deg,var(--tab) 0 14px,var(--note) 14px); box-shadow:1px 2px 3px rgba(60,50,30,.2); transform:rotate(var(--rot)); transition:transform .15s,box-shadow .15s;
+  animation:hkPaste .45s cubic-bezier(.2,1.25,.4,1) backwards; animation-delay:calc(var(--i,0) * .07s + .3s)}
+.hk-sv-mi:nth-child(2){--rot:.8deg; --note:#ffdae3; --tab:#f095ad}
+.hk-sv-mi:nth-child(3){--rot:-.4deg; --note:#d8e9ff; --tab:#86b2e8}
+.hk-sv-mi:nth-child(4){--rot:1.2deg; --note:#ddf3d3; --tab:#8ccb77}
+.hk-sv-mi:nth-child(5){--rot:-.8deg; --note:#ffd9c9; --tab:#e8735a}
+.hk-sv .hk-sv-mi:hover,.hk-sv .hk-sv-mi:focus-visible{transform:translateX(16px); box-shadow:3px 6px 10px rgba(60,50,30,.26); outline:none}
+.hk-sv-now{position:absolute; z-index:2; left:716px; top:200px; width:360px; padding:16px 22px 18px; background:#fff3a6; transform:rotate(2.5deg); box-shadow:2px 6px 12px rgba(40,30,20,.25);
+  animation:hkSvIn .45s .35s ease-out backwards}
+.hk-sv-now::before{content:''; position:absolute; left:50%; top:-11px; width:84px; height:22px; margin-left:-42px; background:rgba(255,255,255,.6); transform:rotate(-3deg)}
+.hk-sv-now small{font-size:15px; color:#8a7d40}
+.hk-sv-now p{margin:6px 0 0; font-size:24px; line-height:1.5; white-space:pre-line}
+.hk-sv-now p:empty::before{content:'（タイトル画面）'; color:#8a7d40}
+
+/* ===== 2026-10-17 プレイレビューの直し ===== */
+/* --- 時間帯の色：背景の絵（.base_fore）に、朝・夕方・夜の色をかぶせる（host.js の setWhere が #tyrano_base に hk-t-asa・hk-t-yuu・hk-t-yoru を付ける）。
+   夕方・夜の絵ができたら、その絵に替えてもよい --- */
+#tyrano_base .base_fore::after{content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .5s}
+#tyrano_base.hk-t-asa .base_fore::after{opacity:1; background:linear-gradient(180deg,rgba(255,244,214,.22),rgba(255,255,255,0) 70%); mix-blend-mode:soft-light}
+#tyrano_base.hk-t-yuu .base_fore::after{opacity:1; background:linear-gradient(180deg,rgba(255,140,60,.34),rgba(214,92,80,.30)); mix-blend-mode:multiply}
+#tyrano_base.hk-t-yoru .base_fore::after{opacity:1; background:linear-gradient(180deg,rgba(18,24,78,.70),rgba(36,30,70,.58)); mix-blend-mode:multiply}
+/* 行き先選択（放課後②）のチェキの写真も、夕方の色に */
+#tyrano_base .hk-map.hk-map-yuu .hk-preview img.hk-yuu{filter:sepia(.32) saturate(1.3) hue-rotate(-12deg) brightness(.94)}
+
+/* --- メニューの項目：左のページに6つ（セーブ・ロード・履歴・メモ帳・設定・遊び方）、右のページの下に3つ（メッセージを隠す・スキップ・タイトルへ） --- */
+.hk-sv-mi:nth-child(6){--rot:.6deg; --note:#efe2ff; --tab:#b18be0}
+.hk-sv-mi:nth-child(7){--rot:-.6deg; --note:#fff3a6; --tab:#efcf3e}
+.hk-sv-mi:nth-child(8){--rot:.9deg; --note:#ffdae3; --tab:#f095ad}
+.hk-sv-mi:nth-child(9){--rot:-.4deg; --note:#d8e9ff; --tab:#86b2e8}
+.hk-sv .hk-sv-mi:nth-child(n+7){position:absolute; left:516px; width:300px; font-size:22px; padding:9px 24px 9px 34px}
+.hk-sv .hk-sv-mi:nth-child(7){top:236px}
+.hk-sv .hk-sv-mi:nth-child(8){top:300px}
+.hk-sv .hk-sv-mi:nth-child(9){top:364px}
+/* 行き先選択のとき以外は、セーブを押せない（host.js の svSetup が hk-sv-off を付ける） */
+.hk-sv .hk-sv-mi.hk-sv-off{opacity:.55; filter:grayscale(.7); cursor:not-allowed}
+.hk-sv .hk-sv-mi.hk-sv-off::after{content:'（行き先選択のときだけ）'; margin-left:10px; font-size:15px; color:#5f5a4a}
+.hk-sv .hk-sv-mi.hk-sv-off:hover{transform:rotate(var(--rot)); box-shadow:1px 2px 3px rgba(60,50,30,.2)}
+/* 押せないセーブを押したとき：小さく揺れる（メニューの上ではお知らせが見えないため） */
+.hk-sv .hk-sv-mi.hk-sv-off.hk-shake{animation:hkShake .4s}
+@keyframes hkShake{20%,60%{transform:translateX(-6px) rotate(var(--rot))}40%,80%{transform:translateX(6px) rotate(var(--rot))}}
+
+/* --- 履歴（sysview/backlog.html）：ノートの上に、ルーズリーフを1枚置いた形 --- */
+.hk-sv-log .hk-sv-head{top:70px}
+.hk-sv-leaf{position:absolute; z-index:2; left:196px; top:150px; width:890px; height:478px; padding:22px 26px 22px 70px; box-sizing:border-box;
+  background:#fffdf7; box-shadow:0 10px 24px rgba(40,30,20,.32); transform:rotate(-.6deg); animation:hkSvIn .45s .2s ease-out backwards}
+.hk-sv-leaf::before{content:''; position:absolute; left:52px; top:0; bottom:0; width:2px; background:rgba(214,92,80,.55)}
+.hk-sv-leaf::after{content:''; position:absolute; left:16px; top:20px; bottom:20px; width:14px;
+  background:radial-gradient(circle at 7px 7px,#cfc6b4 0 6px,transparent 7px) 0 0/14px 64px repeat-y}
+/* 罫線は文字と一緒にスクロールする（background-attachment:local） */
+.hk-sv .log_body.hk-sv-logbody{position:static; width:100%; height:100%; margin:0; padding:0 8px 0 0; overflow-y:auto; color:#2b3a55;
+  background:repeating-linear-gradient(180deg,transparent 0 35px,rgba(120,150,200,.35) 35px 36px); background-attachment:local;
+  font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Yu Mincho",serif !important; font-size:21px; line-height:36px; scrollbar-width:thin}
+.hk-sv .log_body.hk-sv-logbody .backlog_chara_name,.hk-sv .log_body.hk-sv-logbody b{color:#3b5b8c; font-weight:700}
+.hk-sv-log .hk-sv-close{top:96px}
+
+/* --- メニューから開く画面（メモ帳・設定・遊び方）：行き先選択の上にも重なり、クリックを全部受け止める --- */
+#hk-root .hk-modal{position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:24px; background:rgba(14,18,34,.5); pointer-events:auto}
+#hk-root .hk-mcard{position:relative; width:920px; max-height:640px; box-sizing:border-box; animation:hkSvIn .3s ease-out backwards}
+#hk-root .hk-mclose{position:absolute; right:22px; top:16px}
+.hk-memo-tabs{display:flex; gap:10px; margin:6px 0 10px}
+#hk-root .hk-memo-tab{padding:6px 22px; border:0; border-radius:3px 3px 0 0; background:#ece6d6; color:#2b3a55; font-size:20px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+#hk-root .hk-memo-tab.on{background:#fff7c9; font-weight:700; box-shadow:inset 0 -4px 0 #3b5b8c}
+.hk-memo-tab.hk-hero-mizuki{border-top:6px solid #8fbde8}
+.hk-memo-tab.hk-hero-miyako{border-top:6px solid #f09ab8}
+.hk-memo-tab.hk-hero-reika{border-top:6px solid #b79be3}
+.hk-memo-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; font-size:22px}
+.hk-memo-head .hk-lv{padding:1px 10px; border:2px solid #c0392b; border-radius:4px; color:#c0392b; font-size:16px; transform:rotate(-4deg)}
+.hk-memo-head .hk-hearts{color:#d0587e; letter-spacing:.08em}
+.hk-memo-promise{padding:2px 12px; background:#fff3a6; font-size:16px; transform:rotate(1deg)}
+.hk-memo-intro{margin:8px 0 4px; font-size:18px; line-height:1.6}
+.hk-memo-intro small{display:block; font-size:14px}
+.hk-memo-list{margin:0; padding:0; list-style:none; display:grid; gap:6px}
+.hk-memo-list li{display:grid; grid-template-columns:150px 1fr; gap:12px; font-size:18px; line-height:1.55; padding-bottom:4px; border-bottom:1px dashed rgba(59,91,140,.25)}
+.hk-memo-list b{color:#3b5b8c}
+.hk-memo-todo{margin:0; font-size:18px; color:#6a6450}
+.hk-cfg-row{display:flex; align-items:center; gap:16px; margin:12px 0; font-size:20px}
+.hk-cfg-row > span{width:300px; flex:none}
+.hk-cfg-opts{display:flex; gap:8px; flex-wrap:wrap}
+#hk-root .hk-cfg-opt{padding:5px 16px; border:2px solid #b9c6dc; border-radius:6px; background:#fff; color:#2b3a55; font-size:18px}
+#hk-root .hk-cfg-opt.on{border-color:#3b5b8c; background:#3b5b8c; color:#fff}
+.hk-cfg-row input[type=range]{width:300px; pointer-events:auto}
+.hk-cfg-row em{font-style:normal; width:40px; text-align:right}
+.hk-howto{margin:4px 0 0; padding-left:26px; display:grid; gap:8px; font-size:18px; line-height:1.6}
+.hk-howto b{display:block; color:#3b5b8c; font-size:19px}
+/* はじめから：始まりを飛ばす */
+.hk-skipintro{display:block; margin:12px 0 0; font-size:18px; cursor:pointer}
+.hk-skipintro input{width:18px; height:18px; vertical-align:-3px; margin-right:6px; pointer-events:auto}
+/* 思い出：誰のエンドか */
+.hk-who{font-size:15px; opacity:.8}
+
+/* --- デバッグ：入力欄の上の「好感度が上がる・下がる・変わらない返事」ボタン（host.js の DEV_TOOLS が true のときだけ） --- */
+#hk-root .hk-dbg{position:absolute; right:0; bottom:calc(100% + 6px); display:flex; align-items:center; gap:6px; padding:4px 8px; border-radius:6px;
+  background:rgba(20,24,40,.78); pointer-events:auto}
+#hk-root .hk-dbg small{color:#ffd76a; font-size:13px; letter-spacing:.06em; margin-right:2px}
+#hk-root .hk-dbg button{padding:3px 10px; border:1px solid rgba(255,255,255,.35); border-radius:4px; background:rgba(255,255,255,.12); color:#fff; font-size:14px; font-weight:400}
+#hk-root .hk-dbg button:hover{background:rgba(255,255,255,.28)}
+#hk-root .hk-dbg [data-dbg="up"]{border-color:#f3a3c0} #hk-root .hk-dbg [data-dbg="down"]{border-color:#8fb1e8}
+
+/* ---------- スチルCG（2026-10-20）：レイヤー2に重ねる絵（host.js の HK.cg）。押しても下のティラノに届くように pointer-events:none ---------- */
+#tyrano_base .hk-cg{position:absolute; inset:0; background:#000 center/cover no-repeat; opacity:0; transition:opacity .5s ease; pointer-events:none}
+#tyrano_base .hk-cg.on{opacity:1}
+#tyrano_base.hk-cg-on #hk-root .hk-hud{opacity:0; transition:opacity .4s}
+/* 思い出：エンディングとCGのタブ、CGの一覧（見ていないものは「？？？」）、大きく見る画面 */
+#hk-root .hk-memory{width:min(1000px, 92%); max-height:590px; box-sizing:border-box; display:flex; flex-direction:column}
+.hk-mem-tabs{display:flex; gap:8px; margin:4px 0 10px}
+#hk-root .hk-mem-tab{padding:6px 16px; border-radius:999px; border:2px solid #2b3a55; background:transparent; color:#2b3a55; font-weight:700; cursor:pointer}
+#hk-root .hk-mem-tab.on{background:#2b3a55; color:#fff}
+.hk-gal{overflow:auto; min-height:0; padding-right:4px}
+.hk-gal h3, .hk-warp h3{margin:10px 0 6px; font-size:17px; display:flex; gap:10px; align-items:baseline}
+.hk-gal h3 small, .hk-warp h3 small{font-size:13px; opacity:.7; font-weight:400}
+.hk-gal-grid{display:grid; grid-template-columns:repeat(6, 1fr); gap:8px}
+#hk-root .hk-gal-item{aspect-ratio:16/9; border-radius:6px; border:2px solid #fff; box-shadow:0 2px 6px rgba(20,24,48,.25); background:#ccd3e0 center/cover no-repeat; cursor:pointer; padding:0}
+#hk-root .hk-gal-item.locked{display:grid; place-items:center; color:#8a93a8; font-weight:700; cursor:default; background:#e4e8f0; box-shadow:none; border-style:dashed; border-color:#b8c0d0}
+.hk-cgview{position:absolute; inset:0; z-index:5; background:rgba(10,12,24,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; cursor:pointer; pointer-events:auto}
+.hk-cgview-img{width:1120px; height:630px; background:center/contain no-repeat}
+.hk-cgview p{margin:0; color:#fff; font-size:18px}
+.hk-cgview small{opacity:.7}
+/* デバッグ：CGの場面へワープ（種類ごとの一覧。仮の絵のCGは点線のふち） */
+#hk-root .hk-warp{width:min(1080px, 94%); max-height:590px; box-sizing:border-box; display:flex; flex-direction:column}
+.hk-warp-body{overflow:auto; min-height:0; padding-right:4px}
+.hk-warp-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:8px}
+#hk-root .hk-warp-item{display:flex; flex-direction:column; gap:4px; padding:6px; border-radius:8px; border:2px solid #2b3a55; background:#fff; color:#2b3a55; cursor:pointer; text-align:left; font-size:13px; line-height:1.35}
+#hk-root .hk-warp-item.ph{border-style:dashed}
+#hk-root .hk-warp-item:hover, #hk-root .hk-warp-item:focus-visible{background:#eef2fa}
+.hk-warp-thumb{display:block; aspect-ratio:16/9; border-radius:4px; background:#ccd3e0 center/cover no-repeat}
+
+/* ---------- 文章を直す（デバッグ。2026-10-21）：メッセージ枠の右上の ✎ ボタンと、直す画面（.hk-modal の中）。#hk-root はクリックを通すので、ボタンは pointer-events:auto ---------- */
+#hk-root .hk-tedit-btn{position:absolute; right:60px; top:448px; z-index:3; padding:5px 14px; border-radius:999px; border:2px solid #2b3a55; background:#fffdf6; color:#2b3a55; font:700 15px/1.2 "Yu Gothic UI","Yu Gothic",Meiryo,sans-serif; cursor:pointer; box-shadow:0 2px 8px rgba(20,24,48,.25); pointer-events:auto}
+#hk-root .hk-tedit-btn:hover{background:#2b3a55; color:#fff}
+#hk-root .hk-tedit-btn[hidden]{display:none}
+#tyrano_base.hk-msg-full #hk-root .hk-tedit-btn{top:22px}
+#hk-root .hk-te-card{width:min(880px, 92%); max-height:620px; overflow:auto; box-sizing:border-box}
+.hk-te-sec{margin:8px 0 12px; padding:10px 12px; border:2px dashed #b8c3d8; border-radius:8px}
+.hk-te-sec h3{margin:0 0 6px; font-size:17px}
+.hk-te-row{display:flex; gap:8px; margin-bottom:6px}
+#hk-root .hk-te-card select{font-size:16px; padding:3px 6px}
+.hk-te-fixed{font-size:15px; opacity:.75}
+#hk-root .hk-te-text{width:100%; box-sizing:border-box; font-size:18px; line-height:1.5; padding:6px 8px; border:2px solid #2b3a55; border-radius:6px; resize:vertical; font-family:inherit; background:#fff}
+.hk-te-btns, .hk-te-foot{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+#hk-root .hk-te-card .hk-btn{font-size:15px; padding:6px 14px}
+.hk-te-msg{min-height:1.4em; margin:8px 0 0; font-size:15px; color:#a0402a}
+.hk-te-log{list-style:none; margin:6px 0 0; padding:0; max-height:420px; overflow:auto; font-size:15px}
+.hk-te-log li{display:grid; grid-template-columns:150px 100px 1fr; gap:4px 10px; padding:6px 0; border-bottom:1px solid #d8dde8}
+.hk-te-log li em{grid-column:2 / -1; font-style:normal; font-size:13px; opacity:.7}
+.hk-te-log li.pending em{color:#a0402a; opacity:1}
+.hk-te-log li.undone{opacity:.45}
+/* 夜のメッセージの中の改行（tools/event-text.js で入れた文）をそのまま見せる（2026-10-22） */
+#hk-root .hk-phone-text{white-space:pre-line}
+/* デバッグの自由行動（タイトルのデバッグ）：右の操作の板（.hk-check と同じ形）と、左上の今の曲（自由行動の間だけ。host.js の freeBgmNote） */
+.hk-free{top:100px; width:420px; max-height:540px; z-index:5}
+.hk-free button{font-size:13px; padding:2px 9px}
+.hk-fr-now{font-size:14px; font-weight:700; color:#2c3e78}
+.hk-fr-sep{margin-top:6px; padding-top:8px; border-top:1.5px dashed #d9c9e2; font-weight:700; color:#3a2c44; display:grid; gap:2px}
+.hk-fr-sep small{font-size:11px; font-weight:400; color:#6b6375}
+.hk-fr-hero{display:grid; gap:5px; padding:8px; border-radius:10px; background:#f6f1f8}
+.hk-fr-hname{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; font-size:13px; color:#6b6375}
+.hk-fr-hname b{font-size:15px; color:#2b2533}
+.hk-fr-hname i{font-style:normal; font-weight:700; color:#b84a73; font-variant-numeric:tabular-nums}
+.hk-fr-hero input[type="range"]{flex:1; min-width:0; accent-color:#b84a73}
+.hk-fr-bond{color:#b84a73}
+.hk-free .hk-fr-talk{justify-self:stretch; padding:5px 10px; background:#2c3e78; border-color:#2c3e78; color:#fff; font-weight:700; font-size:14px}
+.hk-fr-bgm{position:absolute; left:150px; top:10px; z-index:5; padding:4px 14px; border-radius:999px; background:rgba(28,36,72,.78); color:#fff; font-size:15px; letter-spacing:.02em; pointer-events:none}
+/* デバッグ：BGMのオン・オフのボタン（左上。host.js の DEV_TOOLS のときだけ。OFF のときは灰色） */
+.hk-bgm-dbg{position:absolute; left:12px; top:10px; z-index:6; width:126px; padding:4px 0; border-radius:999px; border:1.5px solid rgba(255,255,255,.75); background:rgba(28,36,72,.8); color:#fff; font-family:inherit; font-size:15px; font-weight:700; letter-spacing:.02em; cursor:pointer; pointer-events:auto; opacity:.85}
+.hk-bgm-dbg:hover{opacity:1}
+.hk-bgm-dbg.off{background:rgba(96,96,108,.85); color:#e4e4ea}
+/* 夜のメッセージへの返事（2026-10-25。host.js の showSummary）：付せんの下に小さいボタン3つ。返すと自分の返事（右寄せ）とヒロインの返事 */
+.hk-reply{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px}
+.hk-reply small{font-size:12px; color:#6b7c95; margin-right:2px}
+#hk-root .hk-reply button{padding:2px 10px; border-radius:999px; border:1.5px solid #b9cbe4; background:#fff; color:#2b3a55; font:inherit; font-size:13px; cursor:pointer; pointer-events:auto}
+#hk-root .hk-reply button:hover{background:#2c3e78; border-color:#2c3e78; color:#fff}
+/* 別れ際が悪かった日だけ出る「ごめん」の返事（2026-10-26）：赤ペンのふち */
+#hk-root .hk-reply button.hk-reply-sorry{border-color:#d9776f; color:#9c3b33}
+#hk-root .hk-reply button.hk-reply-sorry:hover{background:#b8453c; border-color:#b8453c; color:#fff}
+.hk-reply-log{display:grid; gap:4px; margin-top:6px}
+.hk-reply-log p{margin:0; font-size:14px; line-height:1.45}
+.hk-reply-me{justify-self:end; padding:3px 10px; border-radius:10px 10px 2px 10px; background:#2c3e78; color:#fff}
+.hk-reply-her{justify-self:start; padding:3px 10px; border-radius:10px 10px 10px 2px; background:rgba(255,255,255,.85); border:1px solid #d5e0ef; color:#1f3550}
+/* タイトルの始まりの動き（2026-10-25。起動して最初のタイトルだけ。host.js の HK.titleIntro）：絵が3人のヒロイン（横76%・縦40%あたり）に寄った状態から戻る。
+   動いている間はロゴ・メニュー・デバッグ用のボタンを隠し、止まったら ロゴ → メニュー（上から1つずつ左から）→ デバッグ用 の順に出す。クリック・キーで飛ばしたときは、すぐ出す */
+.hk-tintro{position:absolute; inset:0; z-index:0; overflow:hidden; background:#000; pointer-events:auto; cursor:pointer}
+.hk-tintro img{position:absolute; inset:0; width:100%; height:100%; transform-origin:76% 40%; transform:scale(1.3); opacity:0; transition:opacity .8s ease-out}
+.hk-tintro img.on{opacity:1}
+.hk-title.hk-intro .hk-logo,.hk-title.hk-intro .hk-tmenu,.hk-title.hk-intro .hk-tdev,.hk-title.hk-intro .hk-tbar{visibility:hidden; animation:none}
+#tyrano_base.hk-intro-on .hk-bgm-dbg{visibility:hidden}
+.hk-title.hk-intro-in .hk-titem{animation:hkTitemIn .4s ease-out backwards}
+.hk-title.hk-intro-in .hk-titem:nth-child(1){animation-delay:.55s}
+.hk-title.hk-intro-in .hk-titem:nth-child(2){animation-delay:.66s}
+.hk-title.hk-intro-in .hk-titem:nth-child(3){animation-delay:.77s}
+.hk-title.hk-intro-in .hk-titem:nth-child(4){animation-delay:.88s}
+.hk-title.hk-intro-in .hk-tdev{animation:hkFadeIn .5s 1.1s ease-out backwards}
+.hk-title.hk-intro-quick .hk-logo{animation-duration:.3s}
+@keyframes hkTitemIn{from{opacity:0; transform:translateX(-24px)}}
+@keyframes hkFadeIn{from{opacity:0}}

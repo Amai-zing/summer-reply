@@ -9,6 +9,9 @@ window.SITE = {
   // ゲームの zip をダウンロードする場所の URL（例：GitHub のリリースの URL）
   downloadUrl: 'https://github.com/Amai-zing/summer-reply/releases/download/v1.0/SummerReply_v1.0.zip',
 
+  // ブラウザ版の場所（サイトの中の play/ フォルダ。空にすると「ブラウザで遊ぶ」ボタンを出さない）
+  playUrl: 'play/',
+
   // 公開日（例：'2026年11月1日'）
   release: '',
 

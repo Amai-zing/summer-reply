@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c6"/><stop offset="1" stop-color="#f0b6c4"/></linearGradient></defs>
+<rect width="1280" height="720" fill="url(#g)"/>
+<ellipse cx="640" cy="760" rx="900" ry="260" fill="#ffffff" opacity=".18"/><circle cx="1080" cy="120" r="70" fill="#fff6c8" opacity=".7"/>
+<text x="1220" y="660" font-size="120" text-anchor="end" opacity=".28">🌻</text>
+<text x="40" y="690" font-size="22" fill="#000" opacity=".25" font-family="sans-serif">仮の背景：花屋</text>
+</svg>

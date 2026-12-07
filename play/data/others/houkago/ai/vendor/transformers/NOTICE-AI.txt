@@ -1,0 +1,17 @@
+放課後リプライ（仮）：意味で読み取るAIに使っている他の人の作ったもの
+（PC版に同梱するときは、このファイルと各ライセンスの文書も一緒に入れる）
+
+1. Transformers.js 4.3.0（Hugging Face）
+   https://github.com/huggingface/transformers.js
+   ライセンス：Apache License 2.0（LICENSE-transformers.txt）
+   ファイル：transformers.min.js
+
+2. ONNX Runtime Web（Microsoft）
+   https://github.com/microsoft/onnxruntime
+   ライセンス：MIT License（LICENSE-onnxruntime.txt）
+   ファイル：ort-wasm-simd-threaded.asyncify.wasm、ort-wasm-simd-threaded.asyncify.mjs
+
+3. Ruri v3 30m（cl-nagoya。ONNX形式への変換：sirasagi62）
+   https://huggingface.co/cl-nagoya/ruri-v3-30m
+   ライセンス：Apache License 2.0（models/ruri-v3-30m/LICENSE.txt）
+   ファイル：models/ruri-v3-30m/ のすべて

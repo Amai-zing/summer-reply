@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="700" viewBox="0 0 400 700">
+<path d="M100 250 Q90 140 200 118 Q310 140 300 250 L310 430 L90 430 Z" fill="#c07a5e"/>
+<path d="M96 470 Q200 432 304 470 L332 700 L68 700 Z" fill="#fdfdfd"/><path d="M96 470 Q200 432 304 470 L296 520 Q200 490 104 520 Z" fill="#dfe6f2"/><path d="M175 470 L200 505 L225 470 L246 492 L200 528 L154 492 Z" fill="#e2588f"/><path d="M68 640 L332 640 L340 700 L60 700 Z" fill="#3b4566"/>
+<rect x="182" y="390" width="36" height="60" fill="#f6dccb"/>
+<ellipse cx="200" cy="300" rx="100" ry="112" fill="#fbe5d6"/>
+<path d="M150 274 L182 262" stroke="#3a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M218 262 L250 274" stroke="#3a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M152 300 L178 300" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/><path d="M222 300 L248 300" stroke="#2b2233" stroke-width="5" stroke-linecap="round"/><path d="M184 360 Q200 346 216 360" stroke="#8a3b48" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M243 312 q4 14 0 20" stroke="#7fc4ff" stroke-width="4" fill="none"/>
+<path d="M104 290 Q96 140 200 128 Q304 140 296 290 Q280 220 250 205 Q236 245 205 222 Q180 248 150 212 Q120 230 104 290 Z" fill="#c07a5e"/><path d="M150 170 Q200 150 250 170" stroke="#dd9c7c" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/><path d="M286 200 Q330 230 312 330 Q300 260 276 236 Z" fill="#c07a5e"/><circle cx="288" cy="206" r="11" fill="#e2588f"/>
+<rect x="130" y="660" width="140" height="34" rx="17" fill="#ffffff" opacity=".85"/>
+<text x="200" y="684" font-size="20" text-anchor="middle" fill="#3a2c44" font-family="sans-serif">美也子（仮）</text>
+</svg>

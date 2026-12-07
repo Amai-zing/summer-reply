@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="700" viewBox="0 0 400 700">
+<path d="M290 200 Q370 240 340 420 Q330 470 300 500 Q330 380 280 260 Z" fill="#6a4130"/>
+<path d="M96 470 Q200 432 304 470 L332 700 L68 700 Z" fill="#fdfdfd"/><path d="M96 470 Q200 432 304 470 L296 520 Q200 490 104 520 Z" fill="#dfe6f2"/><path d="M175 470 L200 505 L225 470 L246 492 L200 528 L154 492 Z" fill="#3d7fd6"/><path d="M68 640 L332 640 L340 700 L60 700 Z" fill="#3b4566"/>
+<rect x="182" y="390" width="36" height="60" fill="#f6dccb"/>
+<ellipse cx="200" cy="300" rx="100" ry="112" fill="#fbe5d6"/>
+<path d="M150 262 L182 274" stroke="#3a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M218 274 L250 262" stroke="#3a2a2a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="165" cy="300" rx="11" ry="15" fill="#2b2233"/><circle cx="168" cy="294" r="4" fill="#fff"/><ellipse cx="235" cy="300" rx="11" ry="15" fill="#2b2233"/><circle cx="238" cy="294" r="4" fill="#fff"/><path d="M190 352 Q196 346 200 352 Q204 346 210 352" stroke="#8a3b48" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="148" cy="330" rx="18" ry="9" fill="#ff8fa8" opacity="0.6"/><ellipse cx="252" cy="330" rx="18" ry="9" fill="#ff8fa8" opacity="0.6"/>
+<path d="M104 290 Q96 140 200 128 Q304 140 296 290 Q280 220 250 205 Q236 245 205 222 Q180 248 150 212 Q120 230 104 290 Z" fill="#6a4130"/><path d="M150 170 Q200 150 250 170" stroke="#8a5a42" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="292" cy="215" r="13" fill="#3d7fd6"/>
+<rect x="130" y="660" width="140" height="34" rx="17" fill="#ffffff" opacity=".85"/>
+<text x="200" y="684" font-size="20" text-anchor="middle" fill="#3a2c44" font-family="sans-serif">瑞希（仮）</text>
+</svg>

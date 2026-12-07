@@ -1,0 +1,10 @@
+<!-- 履歴（バックログ）の画面（放課後リプライ用。first.ks と make.ks の [sysview] で、ティラノの tyrano/html/backlog.html と差し替える）
+     見た目はセーブ画面と同じノート（houkago.css の .hk-sv）の上に、ルーズリーフを1枚置いた形。会話の文はティラノが .log_body に入れる。
+     ティラノが使う名前（log_body・menu_close）は残しておく -->
+<div id="menu_backlog_wrapper" class="hk-sv hk-sv-log hk-sv-note">
+    <div class="hk-sv-bg"></div>
+    <div class="hk-sv-head"><b class="hk-sv-big">BACKLOG</b><span class="hk-sv-tag">これまでの会話</span></div>
+    <div class="hk-sv-leaf"><div class="log_body hk-sv-logbody"></div></div>
+    <button type="button" class="menu_close hk-sv-close">とじる　×</button>
+    <script>if(window.HK && HK.svSetup) HK.svSetup('#menu_backlog_wrapper');</script>
+</div>

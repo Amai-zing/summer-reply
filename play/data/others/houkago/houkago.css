@@ -456,7 +456,7 @@
 /* --- 背景：木の机の上に開いたノート（絵：img/menu_notebook.png。1672×941 を画面いっぱいに縮める。2026-10-17 に差し替え）。
    ゲーム画面の大きさで、左ページは横約150〜625、右ページは横約650〜1135、縦は64〜641（下に向かって少し広がる形）。
    左ページの赤い余白線は横約215（上）〜201（下）、リングは横612〜666、罫線は約26pxおき --- */
-.hk-sv-note .hk-sv-bg{background:#121828 url("img/menu_notebook.png") center/cover no-repeat; animation:hkSvBgIn .45s ease-out backwards}
+.hk-sv-note .hk-sv-bg{background:#121828 url("img/menu_notebook.webp") center/cover no-repeat; animation:hkSvBgIn .45s ease-out backwards}
 @keyframes hkSvIn{from{opacity:0; transform:translateY(16px)}}
 @keyframes hkSvBgIn{from{opacity:0; transform:scale(1.025)}}
 .hk-sv-again .hk-sv-bg{animation:none}
@@ -706,3 +706,42 @@
 .hk-title.hk-intro-quick .hk-logo{animation-duration:.3s}
 @keyframes hkTitemIn{from{opacity:0; transform:translateX(-24px)}}
 @keyframes hkFadeIn{from{opacity:0}}
+
+/* ===== スマホ（指で操作する画面。html.hk-touch。host.js の mobileSetup・mobileType。2026-12-08） ===== */
+html.hk-touch,html.hk-touch body{overflow:hidden; overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust:100%}
+html.hk-touch body{position:fixed; inset:0}
+/* 重い飾りを外す：時計の帯のうしろのぼかし（代わりに少し濃く）・メニューの見出しの影の文字のぼかし */
+html.hk-touch #tyrano_base.hk-ui-c .hk-hud::before{-webkit-backdrop-filter:none; backdrop-filter:none;
+  background:repeating-linear-gradient(180deg,transparent 0 20px,rgba(253,251,244,.08) 20px 22px),linear-gradient(90deg,rgba(43,58,85,.86),rgba(59,91,140,.76) 75%,rgba(74,106,156,.66))}
+html.hk-touch .hk-sv-big{filter:none}
+/* ゲームの中の入力欄：押すと文字を打つ板が開く */
+html.hk-touch .hk-mfield{cursor:pointer; caret-color:transparent}
+/* 縦向き：横向きにしてもらう */
+#hk-rotate{display:none}
+@media (orientation:portrait){
+  html.hk-touch #hk-rotate{display:flex; position:fixed; inset:0; z-index:2147483000; align-items:center; justify-content:center; text-align:center;
+    background:#1f2b44; color:#fdfbf4; font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Hiragino Sans","Yu Gothic",sans-serif}
+}
+#hk-rotate p{margin:22px 0 6px; font-size:20px; font-weight:bold; letter-spacing:.06em}
+#hk-rotate small{font-size:14px; opacity:.75}
+/* スマホの形（縦長の角丸）が横に倒れる動き */
+#hk-rotate i{display:block; width:46px; height:80px; margin:0 auto; border:4px solid #fdfbf4; border-radius:9px; box-sizing:border-box; position:relative; animation:hkRotate 2.4s ease-in-out infinite}
+#hk-rotate i::after{content:''; position:absolute; left:50%; bottom:5px; width:12px; height:3px; margin-left:-6px; border-radius:2px; background:#fdfbf4}
+@keyframes hkRotate{0%,25%{transform:rotate(0)} 55%,85%{transform:rotate(-90deg)} 100%{transform:rotate(0)}}
+/* 文字を打つ板：今見えている所（キーボードを除いた所）にぴったり置き、下に寄せる */
+#hk-mtype{position:fixed; left:0; top:0; z-index:2147483001; display:flex; flex-direction:column; justify-content:flex-end; box-sizing:border-box; padding:6px;
+  background:rgba(20,28,46,.55); font-family:"UD デジタル 教科書体 N-R","UD Digi Kyokasho N-R","Hiragino Sans","Yu Gothic",sans-serif; color:#2b3a55}
+.hk-mt-card{display:flex; flex-direction:column; gap:6px; min-height:0; max-height:100%; box-sizing:border-box; padding:8px 10px; border-radius:4px;
+  background:repeating-linear-gradient(180deg,#fffdf6 0 23px,#dfe6f2 23px 24px); box-shadow:0 6px 18px rgba(0,0,0,.3); border-left:6px solid #2b3a55}
+.hk-mt-line{min-height:0; overflow:auto; font-size:15px; line-height:1.55}
+.hk-mt-line b{display:inline-block; margin-right:8px; padding:1px 12px 1px 8px; font-size:12px; color:#fff; background:#2b3a55; clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+.hk-mt-thought{min-height:0; overflow:auto; font-size:14px; line-height:1.5; padding:4px 8px; background:#eef3fb; border-left:3px solid #6f9fd8}
+.hk-mt-thought q{display:block; quotes:none; color:#4b5b7e}
+.hk-mt-thought p{margin:2px 0 0}
+.hk-mt-form{display:flex; gap:6px; align-items:center; margin:0}
+/* 文字は 16px 以上（iPhone は 16px より小さい入力欄にカーソルが入ると、ページを拡大してしまう） */
+.hk-mt-form input{flex:1; min-width:0; box-sizing:border-box; height:40px; padding:0 10px; font-size:17px; font-family:inherit; color:#1d2433;
+  border:2px solid #e0a43a; border-radius:4px; background:#fff; outline:none}
+.hk-mt-form button{flex:none; height:40px; padding:0 12px; font-size:15px; font-family:inherit; border:2px solid #2b3a55; border-radius:4px; background:#fff; color:#2b3a55}
+.hk-mt-form button.main{background:#2b3a55; color:#fff}
+.hk-mt-form button[data-a="close"]{width:40px; padding:0; font-size:20px}

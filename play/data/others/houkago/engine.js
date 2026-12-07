@@ -13732,18 +13732,18 @@ async function debugFree(name){
 const CHARA_ART = {
   /* 3人とも同じ縮め方（元の絵の0.625倍）で顔の大きさをそろえる。身長は瑞希158・美也子157・麗華170センチなので、麗華は頭を画面の上の端に、2人は少し下（top 0.06）に出して、麗華が背が高く見えるようにする */
   /* 仮の絵（2026-10-16）。制服。通常・笑顔・大喜び（kagayaki）・困り・驚き・照れ。2026-10-20 にイジり・悲しい（kanashi）・冷たい（tsumetai）を追加（イジりの絵だけ 1087×1447 だが、同じ大きさに縮めて出すので見た目は変わらない） */
-  mizuki:{faces:{normal:'mizuki_normal.png', smile:'mizuki_egao.png', happy:'mizuki_kagayaki.png', troubled:'mizuki_komari.png', surprised:'mizuki_odoroki.png', shy:'mizuki_tere.png',
-    tease:'mizuki_iziri.png', sad:'mizuki_kanashi.png', cold:'mizuki_tsumetai.png'},
+  mizuki:{faces:{normal:'mizuki_normal.webp', smile:'mizuki_egao.webp', happy:'mizuki_kagayaki.webp', troubled:'mizuki_komari.webp', surprised:'mizuki_odoroki.webp', shy:'mizuki_tere.webp',
+    tease:'mizuki_iziri.webp', sad:'mizuki_kanashi.webp', cold:'mizuki_tsumetai.webp'},
     size:[1086, 1448], h:1.257, top:0.06, thumb:[0.49, 0.255]},
   /* 仮の絵（2026-10-16）。制服。通常・ツン・照れ・イジり。2026-10-20 に笑顔（大喜びにも使う）・驚き・冷たい（tumetai）・困り（komari）を追加。悲しいは冷たいの絵を使う（ユーザーの指定） */
-  miyako:{faces:{normal:'miyako_normal.png', pout:'miyako_tun.png', shy:'miyako_tere.png', tease:'miyako_iziri.png',
-    smile:'miyako_egao.png', happy:'miyako_egao.png', surprised:'miyako_odoroki.png', cold:'miyako_tumetai.png', troubled:'miyako_komari.png', sad:'miyako_tumetai.png'}, size:[1024, 1536], h:1.333, top:0.06, thumb:[0.53, 0.23]},
+  miyako:{faces:{normal:'miyako_normal.webp', pout:'miyako_tun.webp', shy:'miyako_tere.webp', tease:'miyako_iziri.webp',
+    smile:'miyako_egao.webp', happy:'miyako_egao.webp', surprised:'miyako_odoroki.webp', cold:'miyako_tumetai.webp', troubled:'miyako_komari.webp', sad:'miyako_tumetai.webp'}, size:[1024, 1536], h:1.333, top:0.06, thumb:[0.53, 0.23]},
   /* 仮の絵（2026-10-17）。制服。笑顔・大喜び・照れ・困り・イジり・驚き・ツン・すまし。通常の絵はないので、すまし顔を通常にも使う。
      2026-10-20 に悲しい（kanashi）・冷たい（tumetai。元のファイル名は reina_tumetai.png だったので reika_ に直して写した）を追加 */
-  reika:{faces:{normal:'reika_sumashi.png', proud:'reika_sumashi.png', smile:'reika_egao.png', happy:'reika_yorokobi.png', shy:'reika_tere.png', troubled:'reika_komari.png',
-    tease:'reika_iziri.png', surprised:'reika_odoroki.png', pout:'reika_tun.png', sad:'reika_kanashi.png', cold:'reika_tumetai.png'}, size:[1024, 1536], h:1.333, top:0, thumb:[0.54, 0.23]},
+  reika:{faces:{normal:'reika_sumashi.webp', proud:'reika_sumashi.webp', smile:'reika_egao.webp', happy:'reika_yorokobi.webp', shy:'reika_tere.webp', troubled:'reika_komari.webp',
+    tease:'reika_iziri.webp', surprised:'reika_odoroki.webp', pout:'reika_tun.webp', sad:'reika_kanashi.webp', cold:'reika_tumetai.webp'}, size:[1024, 1536], h:1.333, top:0, thumb:[0.54, 0.23]},
   /* 仮の絵（2026-10-17）。制服。通常・笑顔・困り・泣き（悲しい）・驚き。男子なので麗華よりさらに少し上（頭の上の余白が多い絵なので top をマイナスに） */
-  takumi:{faces:{normal:'takumi_normal.png', smile:'takumi_egao.png', troubled:'takumi_komari.png', sad:'takumi_naki.png', surprised:'takumi_odoroki.png'},
+  takumi:{faces:{normal:'takumi_normal.webp', smile:'takumi_egao.webp', troubled:'takumi_komari.webp', sad:'takumi_naki.webp', surprised:'takumi_odoroki.webp'},
     size:[1024, 1536], h:1.333, top:-0.04, thumb:[0.53, 0.22]}
 };
 /* 立ち絵の確認（タイトルのデバッグ）で使う：人物の並び・表情の名前（この順に並べる）・人物ごとに選べる表情（拓海は5つ。ティラノ版は仮の絵の3つ＋絵のある表情を登録する） */
@@ -13765,28 +13765,28 @@ function charaArt(who, face){
    その時間帯の絵がないときは day → morning → evening → night の順にある絵を使い、ゲームが時間帯の色をかぶせる（exact:false）。
    ここにない場所は仮の絵（play.html は色と絵文字、ティラノ版は SVG）。play.html と tools/build-tyrano.js（ティラノ版に写す）が使う */
 const BG_ART = {
-  '教室':{day:'classroom_day.png', evening:'classroom_evening.png'},
-  '図書室':{day:'library_day.png', evening:'library_evening.png'},
-  '中庭':{day:'courtyard_day.png', evening:'courtyard_evening.png'},
-  'テニスコート':{day:'tennis_day.png', evening:'tennis_evening.png'},
-  '生徒会室':{day:'council_day.png', evening:'council_evening.png'},
-  '駅前':{day:'station_day.png', evening:'station_evening.png'},
-  '喫茶店':{day:'cafe_day.png', evening:'cafe_evening.png'},
-  '書店':{day:'bookstore_day.png', evening:'bookstore_evening.png'},
-  '花屋':{day:'florist_day.png', evening:'florist_evening.png'},
-  '自分の部屋':{morning:'room_morning.png', night:'room_night.png'},
-  '校庭':{morning:'schoolyard_morning.png'},
-  '昇降口':{any:'entrance_rain.png'},
-  '水族館':{day:'aquarium.png'},
-  '映画館':{day:'cinema.png'},
-  '公園':{day:'park.png'},
-  '夏祭り':{any:'festival_night.png'},
+  '教室':{day:'classroom_day.webp', evening:'classroom_evening.webp'},
+  '図書室':{day:'library_day.webp', evening:'library_evening.webp'},
+  '中庭':{day:'courtyard_day.webp', evening:'courtyard_evening.webp'},
+  'テニスコート':{day:'tennis_day.webp', evening:'tennis_evening.webp'},
+  '生徒会室':{day:'council_day.webp', evening:'council_evening.webp'},
+  '駅前':{day:'station_day.webp', evening:'station_evening.webp'},
+  '喫茶店':{day:'cafe_day.webp', evening:'cafe_evening.webp'},
+  '書店':{day:'bookstore_day.webp', evening:'bookstore_evening.webp'},
+  '花屋':{day:'florist_day.webp', evening:'florist_evening.webp'},
+  '自分の部屋':{morning:'room_morning.webp', night:'room_night.webp'},
+  '校庭':{morning:'schoolyard_morning.webp'},
+  '昇降口':{any:'entrance_rain.webp'},
+  '水族館':{day:'aquarium.webp'},
+  '映画館':{day:'cinema.webp'},
+  '公園':{day:'park.webp'},
+  '夏祭り':{any:'festival_night.webp'},
   /* タイトルの背景（2026-10-20、ユーザーがAIで作成。元は 1448×1086 の 4:3 なので、上を80px・下を192px切って 1448×814（16:9）にした。左が白く光っていて、ティラノ版はそこにメニューを置く） */
-  'タイトル':{any:'title.png'},
+  'タイトル':{any:'title.webp'},
   /* 3択の場面の中だけで使う場所（キャラデータの BOND_SCENES の bg、台本の「@bg 場所」） */
-  'ゲームセンター':{any:'arcade.png'},
-  '駅裏の高架下':{any:'underpass_evening.png'},
-  'コンビニの前':{any:'konbini_evening.png'}
+  'ゲームセンター':{any:'arcade.webp'},
+  '駅裏の高架下':{any:'underpass_evening.webp'},
+  'コンビニの前':{any:'konbini_evening.webp'}
 };
 const BG_SLOT = {'夕方':'evening', '夜':'night', '朝':'morning'};
 /* 場所と時間帯に合う背景の絵。{file, exact（その時間帯の絵か）}。絵のない場所は null */
@@ -13806,35 +13806,35 @@ function bgArt(place, time){
    出し方：台本の「@cg id」で出し、「@cg off」か場面の終わりで消す（game/game.js の showCg・cgOff）。3択は合格した瞬間に onBondCg が出す */
 const CG_KINDS = {outing:'おでかけ', event:'いつもの日のイベント', bond:'仲良し度の3択', ending:'夏祭りのエンディング'};
 const CG_LIST = [
-  {id:'out_mizuki_aquarium', kind:'outing', hero:'mizuki', place:'水族館', title:'瑞希と水族館', scene:'ペンギンの水槽の前で、子どもみたいにはしゃぐ瑞希', file:'out_mizuki_aquarium.png'},
-  {id:'out_mizuki_cinema', kind:'outing', hero:'mizuki', place:'映画館', title:'瑞希と映画館', scene:'映画のポスターの前で、どっちを観るか迷う瑞希', file:'out_mizuki_cinema.png'},
-  {id:'out_mizuki_park', kind:'outing', hero:'mizuki', place:'公園', title:'瑞希と公園', scene:'夕方の公園で、バドミントンのラケットを見せて「じゃーん！」と笑う瑞希', file:'out_mizuki_park.png'},
-  {id:'out_miyako_aquarium', kind:'outing', hero:'miyako', place:'水族館', title:'美也子と水族館', scene:'サメの水槽の前から動かない美也子（口では興味ないふり）', file:'out_miyako_aquarium.png'},
-  {id:'out_miyako_cinema', kind:'outing', hero:'miyako', place:'映画館', title:'美也子と映画館', scene:'ホラー映画の暗い客席で、主人公の袖をぎゅっとつまむ美也子の指', file:'out_miyako_cinema.png'},
-  {id:'out_miyako_park', kind:'outing', hero:'miyako', place:'公園', title:'美也子と公園', scene:'公園のベンチで、そっぽを向きながら手作りクッキーの紙袋を差し出す美也子', file:'out_miyako_park.png'},
-  {id:'out_reika_aquarium', kind:'outing', hero:'reika', place:'水族館', title:'麗華と水族館', scene:'人ごみの中で背伸びをしながら、大きな水槽を見上げる麗華', file:'out_reika_aquarium.png'},
-  {id:'out_reika_cinema', kind:'outing', hero:'reika', place:'映画館', title:'麗華と映画館', scene:'映画館の売店で、大きなポップコーンの容器に目を丸くする麗華', file:'out_reika_cinema.png'},
-  {id:'out_reika_park', kind:'outing', hero:'reika', place:'公園', title:'麗華と公園', scene:'夕方の公園の池のほとりで、手こぎボートを眺める麗華', file:'out_reika_park.png'},
-  {id:'ev_futari', kind:'event', hero:'mizuki', event:'futari', title:'中庭の二人（瑞希と美也子）', scene:'中庭のベンチで話す瑞希と美也子。主人公は植えこみの陰から見ている', file:'ev_futari.png'},
-  {id:'ev_yudachi', kind:'event', hero:'mizuki', event:'yudachi', title:'夕立（瑞希）', scene:'昇降口で、ひどい夕立を見上げて困っている瑞希', file:'ev_yudachi.png'},
-  {id:'ev_kuruma', kind:'event', hero:'reika', event:'kuruma', title:'迎えの車が来ない（麗華）', scene:'夕方の駅前のロータリーで、一人で腕時計を見ている麗華', file:'ev_kuruma.png'},
-  {id:'ev_utatane', kind:'event', hero:'miyako', event:'utatane', title:'放課後のうたた寝（美也子）', scene:'夕日の差す放課後の教室で、机に突っ伏して眠る美也子', file:'ev_utatane.png'},
-  {id:'bond_mizuki_3', kind:'bond', hero:'mizuki', lv:3, title:'瑞希：生徒会の仕事を手伝う', scene:'生徒会室で、仕事を片づけて「終わったー！」と伸びをする瑞希', file:'bond_mizuki_3.png'},
-  {id:'bond_mizuki_4', kind:'bond', hero:'mizuki', lv:4, title:'瑞希：料理が苦手な秘密', scene:'中庭で「このこと、二人だけの秘密ね」と照れる瑞希', file:'bond_mizuki_4.png'},
-  {id:'bond_mizuki_5', kind:'bond', hero:'mizuki', lv:5, title:'瑞希：先生になりたい夢', scene:'図書室で夢を打ち明けて、「応援してくれる？」と見つめる瑞希', file:'bond_mizuki_5.png'},
-  {id:'bond_miyako_3', kind:'bond', hero:'miyako', lv:3, title:'美也子：バイト先に行く', scene:'喫茶店のカウンターで、ラテを出して「また、来れば」と照れる美也子', file:'bond_miyako_3.png'},
-  {id:'bond_miyako_4', kind:'bond', hero:'miyako', lv:4, title:'美也子：暗い道を一緒に帰る', scene:'高架下を抜けた先の、夕方の家の前で、「今日は、ありがと」と照れる美也子', file:'bond_miyako_4.png'},
-  {id:'bond_miyako_5', kind:'bond', hero:'miyako', lv:5, title:'美也子：去年、バイト先で助けてもらったこと', scene:'喫茶店で「アンタじゃなきゃ、ヤだ」と打ち明ける美也子', file:'bond_miyako_5.png'},
-  {id:'bond_reika_3', kind:'bond', hero:'reika', lv:3, title:'麗華：初めてのコンビニ', scene:'コンビニの前で、初めてのからあげを手に得意げな麗華', file:'bond_reika_3.png'},
-  {id:'bond_reika_4', kind:'bond', hero:'reika', lv:4, title:'麗華：稽古を休む日', scene:'稽古を休んで遊んだ帰り道、「自分で選んだ、初めての一日」と笑う麗華', file:'bond_reika_4.png'},
-  {id:'bond_reika_5', kind:'bond', hero:'reika', lv:5, title:'麗華：家の方針で決められた留学', scene:'駅前で「家の者と、きちんと話してみます」と決意する麗華', file:'bond_reika_5.png'},
-  {id:'end_mizuki_good', kind:'ending', hero:'mizuki', ending:'mizuki_good', title:'瑞希：来年も、一緒に', scene:'夏祭りの夜、浴衣の瑞希が花火を背に「来年も、一緒に来ようね」', file:'end_mizuki_good.png'},
-  {id:'end_mizuki_normal', kind:'ending', hero:'mizuki', ending:'mizuki_normal', title:'瑞希：生徒会テントの夜', scene:'生徒会のテントで、浴衣の瑞希がうちわを差し出す', file:'end_mizuki_normal.png'},
-  {id:'end_miyako_good', kind:'ending', hero:'miyako', ending:'miyako_good', title:'美也子：ふたりの花火', scene:'穴場の土手に並んで座り、浴衣の美也子と花火を見上げる', file:'end_miyako_good.png'},
-  {id:'end_miyako_normal', kind:'ending', hero:'miyako', ending:'miyako_normal', title:'美也子：ひだまりの屋台', scene:'喫茶ひだまりの屋台で、美也子が「おつかれ」と書いたカップを差し出す', file:'end_miyako_normal.png'},
-  {id:'end_reika_good', kind:'ending', hero:'reika', ending:'reika_good', title:'麗華：初めての夏', scene:'浴衣の麗華が、初めての屋台で自分で選んだりんご飴を手にする', file:'end_reika_good.png'},
-  {id:'end_reika_normal', kind:'ending', hero:'reika', ending:'reika_normal', title:'麗華：窓越しの夏祭り', scene:'神社の前に停まった黒い車。少しだけ開いた後ろの窓から、屋台の明かりを見る麗華', file:'end_reika_normal.png'},
-  {id:'end_alone', kind:'ending', hero:'takumi', ending:'alone', title:'親友と、いつもの夏', scene:'拓海と並んで、屋台の焼きそばを手に花火を見上げる', file:'end_alone.png'}
+  {id:'out_mizuki_aquarium', kind:'outing', hero:'mizuki', place:'水族館', title:'瑞希と水族館', scene:'ペンギンの水槽の前で、子どもみたいにはしゃぐ瑞希', file:'out_mizuki_aquarium.webp'},
+  {id:'out_mizuki_cinema', kind:'outing', hero:'mizuki', place:'映画館', title:'瑞希と映画館', scene:'映画のポスターの前で、どっちを観るか迷う瑞希', file:'out_mizuki_cinema.webp'},
+  {id:'out_mizuki_park', kind:'outing', hero:'mizuki', place:'公園', title:'瑞希と公園', scene:'夕方の公園で、バドミントンのラケットを見せて「じゃーん！」と笑う瑞希', file:'out_mizuki_park.webp'},
+  {id:'out_miyako_aquarium', kind:'outing', hero:'miyako', place:'水族館', title:'美也子と水族館', scene:'サメの水槽の前から動かない美也子（口では興味ないふり）', file:'out_miyako_aquarium.webp'},
+  {id:'out_miyako_cinema', kind:'outing', hero:'miyako', place:'映画館', title:'美也子と映画館', scene:'ホラー映画の暗い客席で、主人公の袖をぎゅっとつまむ美也子の指', file:'out_miyako_cinema.webp'},
+  {id:'out_miyako_park', kind:'outing', hero:'miyako', place:'公園', title:'美也子と公園', scene:'公園のベンチで、そっぽを向きながら手作りクッキーの紙袋を差し出す美也子', file:'out_miyako_park.webp'},
+  {id:'out_reika_aquarium', kind:'outing', hero:'reika', place:'水族館', title:'麗華と水族館', scene:'人ごみの中で背伸びをしながら、大きな水槽を見上げる麗華', file:'out_reika_aquarium.webp'},
+  {id:'out_reika_cinema', kind:'outing', hero:'reika', place:'映画館', title:'麗華と映画館', scene:'映画館の売店で、大きなポップコーンの容器に目を丸くする麗華', file:'out_reika_cinema.webp'},
+  {id:'out_reika_park', kind:'outing', hero:'reika', place:'公園', title:'麗華と公園', scene:'夕方の公園の池のほとりで、手こぎボートを眺める麗華', file:'out_reika_park.webp'},
+  {id:'ev_futari', kind:'event', hero:'mizuki', event:'futari', title:'中庭の二人（瑞希と美也子）', scene:'中庭のベンチで話す瑞希と美也子。主人公は植えこみの陰から見ている', file:'ev_futari.webp'},
+  {id:'ev_yudachi', kind:'event', hero:'mizuki', event:'yudachi', title:'夕立（瑞希）', scene:'昇降口で、ひどい夕立を見上げて困っている瑞希', file:'ev_yudachi.webp'},
+  {id:'ev_kuruma', kind:'event', hero:'reika', event:'kuruma', title:'迎えの車が来ない（麗華）', scene:'夕方の駅前のロータリーで、一人で腕時計を見ている麗華', file:'ev_kuruma.webp'},
+  {id:'ev_utatane', kind:'event', hero:'miyako', event:'utatane', title:'放課後のうたた寝（美也子）', scene:'夕日の差す放課後の教室で、机に突っ伏して眠る美也子', file:'ev_utatane.webp'},
+  {id:'bond_mizuki_3', kind:'bond', hero:'mizuki', lv:3, title:'瑞希：生徒会の仕事を手伝う', scene:'生徒会室で、仕事を片づけて「終わったー！」と伸びをする瑞希', file:'bond_mizuki_3.webp'},
+  {id:'bond_mizuki_4', kind:'bond', hero:'mizuki', lv:4, title:'瑞希：料理が苦手な秘密', scene:'中庭で「このこと、二人だけの秘密ね」と照れる瑞希', file:'bond_mizuki_4.webp'},
+  {id:'bond_mizuki_5', kind:'bond', hero:'mizuki', lv:5, title:'瑞希：先生になりたい夢', scene:'図書室で夢を打ち明けて、「応援してくれる？」と見つめる瑞希', file:'bond_mizuki_5.webp'},
+  {id:'bond_miyako_3', kind:'bond', hero:'miyako', lv:3, title:'美也子：バイト先に行く', scene:'喫茶店のカウンターで、ラテを出して「また、来れば」と照れる美也子', file:'bond_miyako_3.webp'},
+  {id:'bond_miyako_4', kind:'bond', hero:'miyako', lv:4, title:'美也子：暗い道を一緒に帰る', scene:'高架下を抜けた先の、夕方の家の前で、「今日は、ありがと」と照れる美也子', file:'bond_miyako_4.webp'},
+  {id:'bond_miyako_5', kind:'bond', hero:'miyako', lv:5, title:'美也子：去年、バイト先で助けてもらったこと', scene:'喫茶店で「アンタじゃなきゃ、ヤだ」と打ち明ける美也子', file:'bond_miyako_5.webp'},
+  {id:'bond_reika_3', kind:'bond', hero:'reika', lv:3, title:'麗華：初めてのコンビニ', scene:'コンビニの前で、初めてのからあげを手に得意げな麗華', file:'bond_reika_3.webp'},
+  {id:'bond_reika_4', kind:'bond', hero:'reika', lv:4, title:'麗華：稽古を休む日', scene:'稽古を休んで遊んだ帰り道、「自分で選んだ、初めての一日」と笑う麗華', file:'bond_reika_4.webp'},
+  {id:'bond_reika_5', kind:'bond', hero:'reika', lv:5, title:'麗華：家の方針で決められた留学', scene:'駅前で「家の者と、きちんと話してみます」と決意する麗華', file:'bond_reika_5.webp'},
+  {id:'end_mizuki_good', kind:'ending', hero:'mizuki', ending:'mizuki_good', title:'瑞希：来年も、一緒に', scene:'夏祭りの夜、浴衣の瑞希が花火を背に「来年も、一緒に来ようね」', file:'end_mizuki_good.webp'},
+  {id:'end_mizuki_normal', kind:'ending', hero:'mizuki', ending:'mizuki_normal', title:'瑞希：生徒会テントの夜', scene:'生徒会のテントで、浴衣の瑞希がうちわを差し出す', file:'end_mizuki_normal.webp'},
+  {id:'end_miyako_good', kind:'ending', hero:'miyako', ending:'miyako_good', title:'美也子：ふたりの花火', scene:'穴場の土手に並んで座り、浴衣の美也子と花火を見上げる', file:'end_miyako_good.webp'},
+  {id:'end_miyako_normal', kind:'ending', hero:'miyako', ending:'miyako_normal', title:'美也子：ひだまりの屋台', scene:'喫茶ひだまりの屋台で、美也子が「おつかれ」と書いたカップを差し出す', file:'end_miyako_normal.webp'},
+  {id:'end_reika_good', kind:'ending', hero:'reika', ending:'reika_good', title:'麗華：初めての夏', scene:'浴衣の麗華が、初めての屋台で自分で選んだりんご飴を手にする', file:'end_reika_good.webp'},
+  {id:'end_reika_normal', kind:'ending', hero:'reika', ending:'reika_normal', title:'麗華：窓越しの夏祭り', scene:'神社の前に停まった黒い車。少しだけ開いた後ろの窓から、屋台の明かりを見る麗華', file:'end_reika_normal.webp'},
+  {id:'end_alone', kind:'ending', hero:'takumi', ending:'alone', title:'親友と、いつもの夏', scene:'拓海と並んで、屋台の焼きそばを手に花火を見上げる', file:'end_alone.webp'}
 ];
 /* CGの情報 {id, kind, title, scene, file}。ない id は null */
 function cgArt(id){ return CG_LIST.find(c => c.id === id) || null; }

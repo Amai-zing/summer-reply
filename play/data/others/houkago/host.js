@@ -19,6 +19,8 @@
      開発用のサーバー（ゲームを起動.bat。localhost:8766）で開いたときだけ出す。exe・ブラウザ版では出ない（2026-10-27）。
      開発用のサーバーでも、URLの後ろに ?release を付けると、配る形の見た目で確かめられる */
   const DEV_TOOLS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '8766' && !/[?&]release/.test(location.search);
+  /* スマホ・タブレット（指で操作する画面）か（2026-12-08、ブラウザ版をスマホで遊べるように）。そのときだけ下の mobileSetup がスマホ用の作りにする。PC では何も変わらない */
+  const TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   /* ゲームの版（タイトルの右下・説明書。Config.tjs の game_version と合わせる） */
   const GAME_VER = '1.0';
   const applyTheme = () => $('#tyrano_base').removeClass('hk-ui-a hk-ui-b hk-ui-c').addClass('hk-ui-' + GAME_THEME);
@@ -63,6 +65,129 @@
     return root;
   }
   const part = sel => ensureRoot().find(sel);
+  /* ---------- スマホ（指で操作する画面。TOUCH）のための作り（2026-12-08）。PC では何もしない ----------
+     ・縦向きのときは「横向きにしてください」（#hk-rotate。houkago.css）
+     ・ページがずれない（入力欄にカーソルが入ると、ブラウザがページを動かすため）。html に hk-touch を付ける（houkago.css で、重い飾りを外す など）
+     ・小さい文字を大きくする（houkago.css の 18px より小さい文字を 1.25 倍。スマホではゲームの画面が半分くらいに縮むので）
+     ・文字を打つときは、ゲームの外に「セリフ＋入力欄」の板（#hk-mtype）を出し、キーボードが出ても見える所（visualViewport）に置く（mobileType）。
+       ゲームの中の入力欄に直接カーソルを入れない（iPhone は 16px より小さい入力欄でページを拡大してしまう）
+     ・ティラノの「画面を指で動かさない」（index.html の body の ontouchmove）を、中で動かせる一覧（メモ帳・履歴など）だけ動かせるようにする */
+  const mob = {ready:false, box:null, o:null};
+  function mobileSetup(){
+    if(!TOUCH || mob.ready || !document.body) return;
+    mob.ready = true;
+    document.documentElement.classList.add('hk-touch');
+    $('body').append('<div id="hk-rotate" aria-live="polite"><div><i></i><p>スマホを横向きにしてください</p><small>このゲームは、横向きで遊びます</small></div></div>');
+    document.body.ontouchmove = null;
+    document.body.addEventListener('touchmove', e => {
+      for(let el = e.target; el && el !== document.body; el = el.parentElement){
+        if(el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) return;
+      }
+      if(e.cancelable) e.preventDefault();
+    }, {passive:false});
+    window.addEventListener('scroll', () => { if(!mob.box && (window.scrollX || window.scrollY)) window.scrollTo(0, 0); });
+    if(window.visualViewport){ visualViewport.addEventListener('resize', mobilePlace); visualViewport.addEventListener('scroll', mobilePlace); }
+    bumpFonts(0);
+  }
+  /* houkago.css の 18px より小さい文字を 1.25 倍にする（first.ks の loadcss で読みこまれるのを待つ） */
+  function bumpFonts(tries){
+    const sheet = [...document.styleSheets].find(s => /houkago\.css/.test(s.href || ''));
+    if(!sheet){ if(tries < 60) setTimeout(() => bumpFonts(tries + 1), 250); return; }
+    const walk = rules => {
+      for(const r of rules){
+        if(r.cssRules && !r.selectorText){ walk(r.cssRules); continue; }
+        /* ゲームの外に出す物（文字を打つ板・横向きの案内）は縮まないので、そのまま */
+        if(/hk-mt|hk-rotate/.test(r.selectorText || '')) continue;
+        const m = r.style && /^([\d.]+)px$/.exec(r.style.fontSize || '');
+        if(m && +m[1] < 18) r.style.setProperty('font-size', Math.round(+m[1] * 1.25) + 'px', r.style.getPropertyPriority('font-size'));
+      }
+    };
+    try { walk(sheet.cssRules); } catch(e){}
+  }
+  /* 文字を打つ板（スマホ）。o：{name, line（上に出すセリフ）, value, placeholder, maxlength, select, submitLabel,
+     hint（「今の話って？」→ {quote, think}）, end（フリー会話の「終わる」）, onInput(文), onSubmit(文), onClose(文)}。
+     指で押した流れの中で呼ぶ（iPhone は、その中でカーソルを入れないとキーボードが出ない） */
+  function mobileType(o){
+    mobileClose(true);
+    const el = $(`<div id="hk-mtype"><div class="hk-mt-card">
+      ${o.line ? `<div class="hk-mt-line">${o.name ? `<b>${esc(o.name)}</b>` : ''}${esc(o.line)}</div>` : ''}
+      <div class="hk-mt-thought" hidden></div>
+      <form class="hk-mt-form" autocomplete="off"><input type="text" enterkeyhint="send" maxlength="${o.maxlength || 120}" placeholder="${esc(o.placeholder || '')}" aria-label="${esc(o.placeholder || '入力')}">
+        <button type="submit" class="main">${esc(o.submitLabel || '送る')}</button>${o.hint ? '<button type="button" data-a="hint">今の話って？</button>' : ''}${o.end ? '<button type="button" data-a="end">終わる</button>' : ''}<button type="button" data-a="close" aria-label="閉じる">×</button></form>
+    </div></div>`).appendTo('body');
+    mob.box = el; mob.o = o;
+    const input = el.find('input').val(o.value || '');
+    input[0].focus();
+    if(o.select) input[0].select();
+    mobilePlace();
+    input.on('input', () => { el.find('.hk-mt-thought').prop('hidden', true); if(o.onInput) o.onInput(input.val()); });
+    el.find('form').on('submit', e => { e.preventDefault(); const v = input.val(); mobileClose(); o.onSubmit(v); });
+    el.on('click', '[data-a]', e => {
+      e.preventDefault();
+      const a = e.currentTarget.dataset.a;
+      if(a === 'close') return mobileClose();
+      if(a === 'end'){ mobileClose(); return o.end(); }
+      const th = el.find('.hk-mt-thought');
+      if(!th.prop('hidden')) th.prop('hidden', true);
+      else { const h = o.hint(); if(h) th.html(`${h.quote ? `<q>${esc(h.quote)}</q>` : ''}<p>${esc(h.think)}</p>`).prop('hidden', false); }
+      input[0].focus();
+      mobilePlace();
+    });
+    /* キーボードを閉じた（入力欄から外れた）ら、少し待って板を閉じる（板のボタンを押したときは閉じない） */
+    input.on('blur', () => setTimeout(() => { if(mob.box === el && !el[0].contains(document.activeElement)) mobileClose(); }, 300));
+    el.on('click', e => { if(e.target === el[0]) mobileClose(); });
+  }
+  function mobileClose(silent){
+    if(!mob.box) return;
+    const o = mob.o, v = mob.box.find('input').val();
+    mob.box.remove(); mob.box = null; mob.o = null;
+    if(document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    window.scrollTo(0, 0);
+    if(!silent && o && o.onClose) o.onClose(v);
+  }
+  /* 板を、今見えている所（キーボードを除いた所）にぴったり置く */
+  function mobilePlace(){
+    if(!mob.box) return;
+    const v = window.visualViewport;
+    mob.box.css(v ? {left:v.offsetLeft, top:v.offsetTop, width:v.width, height:v.height} : {left:0, top:0, width:innerWidth, height:innerHeight});
+  }
+  /* ゲームの中の入力欄を、スマホでは「押すと板が開く」ものにする（カーソルを入れない） */
+  function mobileField(box, open){
+    box.attr({readonly:'readonly', inputmode:'none'}).addClass('hk-mfield');
+    box.on('focus', () => box.blur());
+    box.on('click', e => { e.preventDefault(); open(); });
+  }
+  if(TOUCH){ if(document.body) mobileSetup(); else document.addEventListener('DOMContentLoaded', mobileSetup); }
+  /* ---------- 音を作る（2026-12-08）。iPhone・iPad の Safari は、プログラムから音の大きさ（audio.volume）を変えられない（いつも最大）。
+     そのときだけ Web Audio の音量のつまみ（GainNode）を通して鳴らし、audio.volume の読み書きをそのつまみにつなぐ
+     （下の効果音・環境音・BGM は、そのまま audio.volume を使える）。PC・Android は今までどおり ---------- */
+  const VOL_LOCKED = (() => { try { const a = document.createElement('audio'); a.volume = .5; return Math.abs(a.volume - .5) > .01; } catch(e){ return false; } })();
+  let actx = null;
+  function audioCtx(){
+    if(actx) return actx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    actx = new AC();
+    /* マナーモードでも鳴らす（今までの audio と同じ） */
+    try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+    const wake = () => { if(actx.state !== 'running') actx.resume().catch(() => {}); };
+    ['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, wake, true));
+    return actx;
+  }
+  function newAudio(src){
+    const a = new Audio(src);
+    if(!VOL_LOCKED) return a;
+    const ctx = audioCtx();
+    if(!ctx) return a;
+    try {
+      const g = ctx.createGain();
+      ctx.createMediaElementSource(a).connect(g);
+      g.connect(ctx.destination);
+      let v = 1;
+      Object.defineProperty(a, 'volume', {configurable:true, get:() => v, set:x => { v = Math.max(0, Math.min(1, +x || 0)); g.gain.value = v; }});
+    } catch(e){}
+    return a;
+  }
   /* ---------- 効果音（2026-10-25）。音の一覧は game/art.js の SE_LIST（効果音ラボの音。data/sound/se/）。
      音の大きさは、設定の「効果音の音量」（sf.hk_se_volume、0〜100。はじめは100）× 音ごとの大きさ（vol）。
      くり返しの音（雨・祭り・セミ）は1つだけ鳴らし、背景が変わったら小さくしながら止める ---------- */
@@ -95,7 +220,7 @@
     if(s.gap && now - (lastSe[name] || -1e9) < s.gap) return null;
     lastSe[name] = now;
     try {
-      const a = new Audio('./data/sound/se/' + s.file);
+      const a = newAudio('./data/sound/se/' + s.file);
       a.volume = vol; a.loop = !!s.loop;
       const p = a.play(); if(p && p.catch) p.catch(() => {});
       if(s.loop) loopSe = {name, audio:a, bg:curBg, base};
@@ -140,7 +265,7 @@
       const o = S_[n]; if(!o || !o.file) return;
       const v = ambVol((o.vol == null ? 1 : o.vol) * mul);
       if(v <= 0) return;
-      const x = new Audio('./data/sound/se/' + o.file);
+      const x = newAudio('./data/sound/se/' + o.file);
       x.volume = v; a.audios.add(x);
       x.addEventListener('ended', () => a.audios.delete(x));
       const p = x.play(); if(p && p.catch) p.catch(() => {});
@@ -148,7 +273,7 @@
     if(s.loop){
       const one = first => {
         if(a.stopped) return;
-        const x = new Audio('./data/sound/se/' + s.file);
+        const x = newAudio('./data/sound/se/' + s.file);
         x.volume = 0; a.audios.add(x);
         let next = false;
         x.addEventListener('timeupdate', () => {
@@ -265,7 +390,7 @@
     if(!b || !b.file) return;
     const base = b.vol == null ? 1 : b.vol;
     try {
-      const a = new Audio('./data/bgm/' + b.file);
+      const a = newAudio('./data/bgm/' + b.file);
       a.loop = true; a.volume = 0;
       bgm = {name, audio:a, base};
       bgmPlay(a);
@@ -501,20 +626,32 @@
       f.html(`<span class="hk-left">${free ? '<b>フリー会話</b> ' : ''}残り ${c.total > 12 ? `${c.left}回` : Array.from({length:c.total}, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('')}</span>
         <input type="text" maxlength="120" placeholder="${esc(c.prompt)}" aria-label="${esc(c.prompt)}"><button type="submit">送る</button><button type="button" class="hk-hint" title="主人公の心の声で、今の話を思い出す（回数は減らない）">今の話って？</button>${free ? '<button type="button" class="hk-end">終わる</button>' : ''}`).prop('hidden', false);
       const box = f.find('input'), th = part('.hk-thought').prop('hidden', true);
-      setTimeout(() => box.trigger('focus'), 50);
+      /* 「今の話って？」の中身 {quote, think}（ゲームの中の心の声と、スマホの文字を打つ板で使う） */
+      const hintData = () => {
+        const G = window.HOUKAGO, h = preview ? c.hint : G && G.heroHint ? G.heroHint() : null;
+        if(!h) return null;
+        const name = preview ? c.hintName : ((G.STORY.CAST || {})[G.CURRENT] || {}).name || '';
+        return {quote:h.quote ? `${name}「${h.quote}」` : '', think:h.think};
+      };
+      /* スマホ：入力欄を押すと、文字を打つ板（セリフ＋入力欄）を開く。PC：すぐカーソルを入れる */
+      if(TOUCH && !preview) mobileField(box, () => mobileType({
+        name:$('.message0_fore .chara_name_area, .chara_name_area').first().text().trim(), line:$('.message0_fore .message_inner').first().text().trim(),
+        value:box.val(), placeholder:c.prompt, hint:hintData, end:free ? () => f.find('.hk-end').trigger('click') : null,
+        onInput:v => box.val(v), onClose:v => box.val(v), onSubmit:v => { box.val(v); f.trigger('submit'); }
+      }));
+      else setTimeout(() => box.trigger('focus'), 50);
       /* 返事を送ったとき：ノートにシャーペンで書く音 */
       const finish = v => { if(typeof v === 'string') playSe('書く'); if(preview){ box.val(''); return; } th.prop('hidden', true); f.prop('hidden', true).off('submit').empty(); HK.done(c, v); resume('*loop'); };
       /* 「今の話って？」：主人公の心の声を出す（もう一度押すか、入力を始めると閉じる。回数・点数は変わらない） */
       f.find('.hk-hint').on('click', e => {
         e.preventDefault();
-        if(!th.prop('hidden')){ th.prop('hidden', true); box.trigger('focus'); return; }
-        const G = window.HOUKAGO, h = preview ? c.hint : G && G.heroHint ? G.heroHint() : null;
+        if(!th.prop('hidden')){ th.prop('hidden', true); if(!TOUCH) box.trigger('focus'); return; }
+        const h = hintData();
         if(!h) return;
-        const name = preview ? c.hintName : ((G.STORY.CAST || {})[G.CURRENT] || {}).name || '';
-        th.find('.hk-thought-quote').text(h.quote ? `${name}「${h.quote}」` : '').prop('hidden', !h.quote);
+        th.find('.hk-thought-quote').text(h.quote).prop('hidden', !h.quote);
         th.find('.hk-thought-think').text(h.think);
         th.prop('hidden', false);
-        box.trigger('focus');
+        if(!TOUCH) box.trigger('focus');
       });
       box.on('input', () => th.prop('hidden', true));
       f.off('submit').on('submit', e => {
@@ -639,7 +776,7 @@
       HK.titleBgm();
       /* メニューは左下（背景の絵の白く光っているところ）。カーソルを合わせた項目の後ろに青い帯（.hk-tbar。HK.titleBar が動かす）。
          ロゴは左上（絵：data/others/houkago/img/title_logo.png。2026-10-20、ユーザーがAIで作成。余白は切ってある）。デバッグ用は右下に小さく */
-      const p = panel(`<div class="hk-title"><img class="hk-logo" src="./data/others/houkago/img/title_logo.png" alt="サマーリプライ">
+      const p = panel(`<div class="hk-title"><img class="hk-logo" src="./data/others/houkago/img/title_logo.webp" alt="サマーリプライ">
         <div class="hk-tbar"></div>
         <nav class="hk-tmenu hk-title-btns" aria-label="タイトルメニュー">
           <button type="button" class="hk-titem" data-act="new">はじめから</button>
@@ -692,7 +829,7 @@
         img.css('transform', `translateY(${(T.bob * amp * Math.sin(ph / 2)).toFixed(2)}px) rotate(${(T.tilt * amp * Math.sin(ph)).toFixed(3)}deg) scale(${(1 + (T.s0 - 1) * amp).toFixed(4)})`);
         if(t < 1) raf = requestAnimationFrame(step); else finish(false);
       };
-      img.on('load', () => { img.addClass('on'); raf = requestAnimationFrame(step); }).on('error', () => finish(true)).attr('src', './data/bgimage/bg/title.png');
+      img.on('load', () => { img.addClass('on'); raf = requestAnimationFrame(step); }).on('error', () => finish(true)).attr('src', './data/bgimage/bg/title.webp');
       wrap.on('pointerdown', e => { e.preventDefault(); finish(true); });
       $(document).off('keydown.hkintro').on('keydown.hkintro', () => finish(true));
     },
@@ -950,7 +1087,11 @@ ${t}　${part('.hk-hud-label').text()}${part('.hk-hud-place').text() ? '・' + p
         ${seen ? '<label class="hk-skipintro"><input type="checkbox" checked> 始まり（1日目の中休みの場面）を飛ばす</label>' : ''}
         <div class="hk-foot center"><button type="button" class="hk-btn" data-act="back">戻る</button></div></div>`);
       p.removeClass('hk-clear');
-      const box = p.find('.hk-name input'); setTimeout(() => { box.trigger('focus').trigger('select'); }, 50);
+      const box = p.find('.hk-name input');
+      /* スマホ：押すと文字を打つ板を開く（決めたら、この欄に入る） */
+      if(TOUCH) mobileField(box, () => mobileType({line:'主人公の名前（ヒロインがこの名前で呼びます）', value:box.val(), maxlength:8, select:true, submitLabel:'決める',
+        placeholder:'主人公の名前', onClose:v => box.val(v), onSubmit:v => box.val(v)}));
+      else setTimeout(() => { box.trigger('focus').trigger('select'); }, 50);
       p.find('form').on('submit', e => {
         e.preventDefault();
         const name = String(box.val() || '').trim() || '悠斗';
@@ -1492,7 +1633,9 @@ ${t}　${part('.hk-hud-label').text()}${part('.hk-hud-place').text() ? '・' + p
       bases:['./data/others/houkago/ai/', '../'],
       onStatus:state => { HK.aiText = label[state] || ''; $('.hk-ai-status').text(HK.aiText); }
     });
-    document.head.appendChild(s);
+    /* スマホでは、タイトルの始まりの動きが終わってから読みこむ（読みこみと動きが重なると、動きがカクカクするため。2026-12-08） */
+    if(!TOUCH) document.head.appendChild(s);
+    else { let n = 0; const w = setInterval(() => { if((HK._introDone && !$('#tyrano_base').hasClass('hk-intro-on')) || ++n > 80){ clearInterval(w); setTimeout(() => document.head.appendChild(s), 500); } }, 250); }
   })();
   /* 文章を直す（デバッグ）：台本に書きこめなかった直し（tools/text-edits/pending.json）を、開くたびにこのゲームの台本に当てる */
   if(DEV_TOOLS) fetch('/__text-edit').then(r => r.json()).then(r => { (r.pending || []).forEach(op => { try { H.textEditReplay(op); } catch(e){} }); }).catch(() => {});

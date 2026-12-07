@@ -6,7 +6,7 @@
 [hidemenubutton]
 @layopt layer="message0" visible=false
 [chara_hide_all time=0]
-[bg storage="bg/title.png" time=300 wait=false]
+[bg storage="bg/title.webp" time=300 wait=false]
 
 *start
 [iscript]

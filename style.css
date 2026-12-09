@@ -179,6 +179,23 @@ button { font: inherit; color: inherit; }
 .btn-play:hover { transform: rotate(0) translateY(-2px); box-shadow: 0 10px 22px rgba(43, 58, 92, .24); }
 .btn-play:hover::after { transform: translateX(4px); }
 
+/* ---------- ダウンロード版を準備中にしたとき（config.js の downloadUrl が空 → main.js が html に dl-off を付ける。2026-12-10） ----------
+   ダウンロード版の所は「準備中！」の灰色の札（押せない）、ブラウザで遊ぶ がオレンジのいちばん上のボタンになる */
+.dl-off-only { display: none; }
+.dl-off .dl-on-only { display: none; }
+.dl-off .dl-off-only { display: revert; }
+.dl-off .btn-play { color: #fff; background: var(--cta); border-left-color: #c9452a; box-shadow: 0 8px 18px rgba(232, 97, 60, .35); }
+.dl-off .btn-play::after { color: #fff; }
+.dl-off .btn-play:hover { background: var(--cta-2); box-shadow: 0 12px 22px rgba(232, 97, 60, .42); }
+.dl-off .hero-cta .btn-play { font-size: 19px; padding: 14px 34px 14px 30px; }
+.dl-off .hero-dl, .dl-off .btn-dl[aria-disabled="true"] {
+  background: #a7aec0; border-left-color: #8890a6; box-shadow: none; transform: none; pointer-events: none;
+  font-size: 15px; padding: 10px 20px 10px 18px;
+}
+.dl-off .hero-dl::after { content: none; }
+.dl-off .hero-dl { order: 1; }
+.dl-off .hero-spec { order: 2; }
+
 /* ---------- 見出し・共通 ---------- */
 /* section の色は、見出しの帯の下からだけぬる（帯の中は、いちばん奥の背景が見えるように透明） */
 .sec {
@@ -446,6 +463,13 @@ button { font: inherit; color: inherit; }
 .dl-or { margin: 0 0 14px; font-size: 13px; color: var(--ink-soft); }
 .btn-play-big { font-size: 18px; padding: 14px 34px 14px 28px; }
 .dl-play .dl-size { margin-top: 14px; }
+/* ダウンロード版が準備中のとき：ブラウザで遊ぶ を上に、準備中の札をその下に（並びは CSS だけで変える。編集モードの保存の順番をくずさないため） */
+.dl-off .dl-card { display: flex; flex-direction: column; align-items: center; }
+.dl-off .dl-play { order: 1; align-self: stretch; margin-top: 0; padding: 0 0 22px; border-top: 0; border-bottom: 1px dashed var(--rule); }
+.dl-off .dl-card > .js-dl { order: 2; margin-top: 22px; }
+.dl-off .dl-card > .dl-size, .dl-off .dl-card > .dl-release { order: 3; }
+.dl-off .dl-card > .dl-size { margin-top: 10px; font-size: 13px; }
+.dl-off .play-sub { margin-top: 0; }
 .play-sub { margin-top: 28px; }
 .spec { margin: 0 0 8px; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--rule); }
 .spec div { display: grid; grid-template-columns: 7em 1fr; padding: 8px 0; border-bottom: 1px solid var(--rule); line-height: 1.6; }

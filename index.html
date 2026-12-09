@@ -45,7 +45,7 @@
     <a href="#gallery">GALLERY</a>
     <a href="#stream">実況・配信</a>
   </nav>
-  <a class="bar-dl" href="#download">ダウンロード</a>
+  <a class="bar-dl" href="#download"><span class="dl-on-only">ダウンロード</span><span class="dl-off-only">今すぐ遊ぶ</span></a>
 </header>
 
 <main>
@@ -67,9 +67,9 @@
     <p class="hero-catch"><span>会話に、</span><span>選択肢なんてない。</span><br><span>だから返事は、<em>君の言葉</em>で。</span></p>
     <p class="hero-lead">会話の意味を読み取る、AIを内蔵。<br>3人のヒロインと「自由に話して」仲良くなる恋愛アドベンチャー。<br>——夏祭りまで、あと6日。君は誰と仲良くなる？<br></p>
     <div class="hero-cta">
-      <a class="btn-dl" href="#download"><span>無料ダウンロード</span></a>
+      <a class="btn-dl hero-dl" href="#download"><span class="dl-on-only">無料ダウンロード</span><span class="dl-off-only">ダウンロード版は準備中！</span></a>
       <a class="btn-play js-play" href="play/" target="_blank" rel="noopener" hidden><span>ブラウザで遊ぶ</span></a>
-      <p class="hero-spec">Windows 10／11<span class="js-play" hidden> ・ ブラウザ</span> ・ 無料 <span class="js-release-hero" hidden></span></p>
+      <p class="hero-spec"><span class="dl-on-only">Windows 10／11</span><span class="js-play" hidden><span class="dl-on-only"> ・ </span><span class="dl-off-only">パソコン・スマホの</span>ブラウザ</span> ・ 無料 <span class="js-release-hero" hidden></span></p>
     </div>
   </div>
   <a class="hero-scroll" href="#story" aria-label="下へ">SCROLL</a>
@@ -350,34 +350,35 @@
       <div class="dl-card">
         <p class="dl-title">サマーリプライ <span>Ver.1.0</span></p>
         <p class="dl-price">Play for Free</p>
-        <a class="btn-dl btn-dl-big js-dl" href="#download" aria-disabled="true"><span>公開準備中</span></a>
-        <p class="dl-size">zip 378MB（展開すると 558MB）</p>
+        <a class="btn-dl btn-dl-big js-dl" href="#download" aria-disabled="true"><span>ダウンロード版は準備中！</span></a>
+        <p class="dl-size dl-on-only">zip 378MB（展開すると 558MB）</p>
+        <p class="dl-size dl-off-only">Windows 版は、準備ができたら、ここからダウンロードできます</p>
         <div class="dl-play js-play" hidden>
-          <p class="dl-or">または</p>
+          <p class="dl-or dl-on-only">または</p>
           <a class="btn-play btn-play-big" href="play/" target="_blank" rel="noopener"><span>ブラウザで遊ぶ</span></a>
           <p class="dl-size">ダウンロードなし・パソコンでもスマホでも</p>
         </div>
         <p class="dl-release js-release" hidden></p>
       </div>
       <div class="dl-info">
-        <h3 class="sub">動作環境（ダウンロード版）</h3>
-        <dl class="spec">
+        <h3 class="sub dl-on-only">動作環境（ダウンロード版）</h3>
+        <dl class="spec dl-on-only">
           <div><dt>OS</dt><dd>Windows 10／11（64ビット）</dd></div>
           <div><dt>メモリ</dt><dd>4GB以上（8GB以上をおすすめ）</dd></div>
           <div><dt>空き容量</dt><dd>約1GB</dd></div>
           <div><dt>画面</dt><dd>1280×720 以上</dd></div>
           <div><dt>ネット接続</dt><dd>いりません</dd></div>
         </dl>
-        <p class="spec-note">ダウンロード版は Windows だけです。スマートフォンでは、ブラウザ版で遊べます。</p>
-        <h3 class="sub">遊び方</h3>
-        <ol class="steps">
+        <p class="spec-note dl-on-only">ダウンロード版は Windows だけです。スマートフォンでは、ブラウザ版で遊べます。</p>
+        <h3 class="sub dl-on-only">遊び方</h3>
+        <ol class="steps dl-on-only">
           <li>zip をダウンロードして、右クリック →「すべて展開」</li>
           <li>できたフォルダの中の「サマーリプライ.exe」をダブルクリック</li>
           <li>「WindowsによってPCが保護されました」と出たときは、「詳細情報」→「実行」を押してください</li>
         </ol>
         <h3 class="sub play-sub">ブラウザ版について</h3>
         <ul class="steps">
-          <li>ダウンロードせずに、パソコンやスマートフォンのブラウザ（Chrome・Edge・Safari など）ですぐ遊べます。中身はダウンロード版と同じです</li>
+          <li>ダウンロードせずに、パソコンやスマートフォンのブラウザ（Chrome・Edge・Safari など）ですぐ遊べます<span class="dl-on-only">。中身はダウンロード版と同じです</span></li>
           <li>スマートフォンでは、画面を横向きにして遊んでください。文字を打つときは、画面の下に入力欄が出ます。Android では、画面を押すと全画面になります</li>
           <li>はじめに、会話を読み取るAI（約70MB）を読みこみます。読みこむ間も遊べます。2回目からは速くなります。スマートフォンでは Wi-Fi をおすすめします</li>
           <li>セーブはブラウザの中に残ります。ブラウザの閲覧データを消すと、セーブも消えます（ダウンロード版とは別のセーブです）</li>

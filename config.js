@@ -7,7 +7,9 @@ window.SITE = {
   author: '亜鳴 仁求',
 
   // ゲームの zip をダウンロードする場所の URL（例：GitHub のリリースの URL）
-  downloadUrl: 'https://github.com/Amai-zing/summer-reply/releases/download/v1.0/SummerReply_v1.0.zip',
+  //   空にすると、ダウンロード版は「準備中！」になり、ダウンロードできない（ブラウザ版がいちばん上のボタンになる）
+  //   2026-12-10 から空（いまはブラウザ版だけ）。前の URL は https://github.com/Amai-zing/summer-reply/releases/download/v1.0/SummerReply_v1.0.zip
+  downloadUrl: '',
 
   // ブラウザ版の場所（サイトの中の play/ フォルダ。空にすると「ブラウザで遊ぶ」ボタンを出さない）
   playUrl: 'play/',

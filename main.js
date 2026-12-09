@@ -17,6 +17,8 @@
       a.querySelector('span').textContent = '無料ダウンロード';
     });
   } else {
+    // ダウンロード版は準備中（2026-12-10〜、いまはブラウザ版だけ）：灰色の「準備中！」の札にして押せなくする。見た目は style.css の .dl-off
+    document.documentElement.classList.add('dl-off');
     $$('.js-dl').forEach(a => a.addEventListener('click', e => e.preventDefault()));
   }
   if (SITE.playUrl) {

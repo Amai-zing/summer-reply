@@ -25,5 +25,9 @@ window.SITE = {
   contact: '',
 
   // エンディングの曲の作者（分かったら書く）
-  endingMusic: '稿屋 隆「いつかの夢」（OpenTracks）'
+  endingMusic: '稿屋 隆「いつかの夢」（OpenTracks）',
+
+  // 遊んだ人の数を数える道具 GoatCounter のコード（https://○○.goatcounter.com の ○○。空なら数えない）
+  //   サイトとブラウザ版（build-web.js が play/ に入れる）の両方で数える。cookie は使わず、入力した文章も送らない
+  goatcounter: ''
 };

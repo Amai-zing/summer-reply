@@ -1125,7 +1125,7 @@ function answerDir(text){
 const HER_PRAISE = /(かわいい|可愛い|かわいかった|きれい|綺麗|キレイ|優しい|やさしい|すごい|凄い|すげー|えらい|偉い|似合う|似合って|素敵|すてき|上手|頼りになる|尊敬|かっこいい|格好いい|しっかりして|しっかり者|大人っぽい|話しやすい|いい子|いいやつ|いい奴|努力家|頑張ってる|がんばってる|明るい|気が利く|頭いい|頭がいい|賢い)/;
 const HER_TEASE = /(かわいくな|可愛くな|優しくな|やさしくな|きれいじゃな|綺麗じゃな|似合ってな|意外と|案外|食いしん坊|くいしんぼう|大食い|ドジ|どじ|天然|子供っぽい|子どもっぽい|ガキ|負けず嫌い|素直じゃない|ツンデレ|寂しがり|さみしがり|強がり|おっちょこちょい|方向音痴|不器用|うるさい|必死|怒りっぽい|単純|分かりやすい|わかりやすい|似合わない|食べすぎ|食べ過ぎ|太った|太る|ぼっち|友達いな|暇そう|ひまそう|生意気|偉そう|えらそう|見栄っ張り|ポンコツ|ちょろい|チョロい|音痴|照れ屋|照れてる|顔赤|赤くなって|変なやつ|変な奴|変わってる|変人|地味|老けて|おばさん|口うるさい|怖い|こわい|面倒くさい|めんどくさい|ひねくれ|高飛車|わがまま|世間知らず|箱入り|上から目線|口が悪い|口悪い|毒舌)/;
 /* ヒロインの「〜」をほめる言い方（「麗華の声が一番好き」「美也子のハートなら撮りたい」「瑞希の笑顔、いいよな」）。2026-10-26 */
-const HER_PART = '(声|笑顔|笑った顔|笑い方|顔|横顔|髪|髪型|目|瞳|手|字|歌|歌声|演奏|ピアノ|バイオリン|料理|お弁当|弁当|ラテアート|ラテ|ハート|話し方|しゃべり方|ところ|とこ|性格|浴衣|制服|私服|服|仕草|雰囲気|紅茶|コーヒー|写真|絵)';
+const HER_PART = '(声|笑顔|笑った顔|笑い方|顔|横顔|髪|髪型|目|瞳|手|字|歌|歌声|演奏|ピアノ|バイオリン|料理|お弁当|弁当|ラテアート|ラテ|ハート|話し方|しゃべり方|ところ|とこ|性格|浴衣|制服|私服|服|仕草|雰囲気|紅茶|コーヒー|プリン|お菓子|ケーキ|クッキー|卵焼き|写真|絵)';
 const HER_PART_PRAISE = /(好き|すき|きれい|綺麗|キレイ|かわいい|可愛い|素敵|すてき|いい|良い|最高|落ち着く|癒され|似合|上手|うまい|美味しい|おいしい|天才|ずっと(聞|聴|見)|(撮り|見|み|聴き|聞き|食べ|飲み)たい)/;
 function herKind(text){
   if(!NAME_RE.you) return null;
@@ -1652,7 +1652,11 @@ function judgeReply(text, ctx){
   let offTopic = null;
   if(!rule && !m.echoed){
     const oq = offTopicQuestion(text, n, ctx);
-    if(oq){
+    /* 答えてから聞き返した（つなぎの一言「何を食べているときが一番幸せ？」に「ラーメン食ってる時かな。麗華はカップ麺とか食ったことないだろ？」）：
+       どんな答えでも受け止める問いかけ（つなぎの一言・反応の終わりの問いかけ）では、話をそらしたことにしない。
+       質問には、返事の中の質問として答える（conversation.js の embeddedQuestion）。2026-12-09 */
+    if(oq && (ctx.beat || ctx.followup) && answerBeforeQuestion(text)) notes.push(`答えてから「${oq.label}」を聞いた：話をそらしたことにしない（質問には返事のあとで答える）`);
+    else if(oq){
       const kind = ctx.kind === 'askback' ? 'askback' : ctx.type === 'consult' ? 'consult' : 'chat';
       const d = kind === 'consult' ? (pos.length > neg.length ? -2 : -4) : kind === 'askback' ? -2 : 0;
       base = d;
@@ -1909,6 +1913,16 @@ function copiedFrom(n, heard, minLen){
   return best >= minLen && best >= a.length * 0.6;
 }
 /* 返事の中に、今の話題とは別の質問が入っているか */
+/* 答え＋質問（「ラーメン食ってる時かな。麗華はカップ麺とか食ったことないだろ？」）の、前の答えの文（なければ null）。
+   相づちだけ（「へえ、そうなんだ。」）や、話を変える言い方（「ところで」「そういえば」）のときは、答えていないので null */
+function answerBeforeQuestion(text){
+  const t = fixHalfKana(String(text || '')).normalize('NFKC').trim();
+  const parts = t.split(/(?<=[。！!？?])/).map(x => x.trim()).filter(Boolean);
+  if(parts.length < 2 || /[?？]$/.test(parts[0])) return null;
+  if(/(ところで|そういえば|話(は)?変わる|それより)/.test(parts.slice(1).join(''))) return null;
+  const core = parts[0].replace(/^((へえ|へー|ふーん|そうなんだ|なるほど|いいね|いいな|そっか|そうか|まじか|マジか|わかる|分かる)[、。!！]*)+/, '').replace(/[\s。、！!]/g, '');
+  return core.length >= 3 ? parts[0] : null;
+}
 function offTopicQuestion(text, n, ctx){
   const t = (text || '').normalize('NFKC');
   const clauses = t.split(/[、。,.!?…\s〜~]+/).filter(Boolean);
@@ -2818,7 +2832,9 @@ async function handleReply(text){
   if(ctx.beat && !r.bye && !r.special && !r.offTopic && r.delta > -3){
     r.reask = false; r.forceRetry = false; r.unrelated = false; r.offTalk = false; r.unknownName = null;
     r.delta = Math.min(Math.max(r.delta, r.wordOnly ? 0 : 1), 3);
-    const b = ctx.beat, dir = answerDir(text), kw0 = keyNoun(text);
+    /* 答えのあとに質問も足していたら（「ラーメン食ってる時かな。麗華はカップ麺とか食ったことないだろ？」）、向きと言葉は前の答えの文から見る（質問は返事のあとで答える） */
+    const ans = (embeddedQuestion(text) && answerBeforeQuestion(text)) || text;
+    const b = ctx.beat, dir = answerDir(ans), kw0 = keyNoun(ans);
     /* openIf（場所の名前だけ拾う、など）があれば、合う言葉のときだけ拾う */
     const kw = kw0 && (!b.openIf || new RegExp(b.openIf).test(kw0)) ? kw0 : null;
     /* 答えに名前などの言葉があれば（「うん、テトリスとか好き」）、「うん」より先にその言葉を拾う。「いいえ」のときは拾わない */
@@ -6923,6 +6939,8 @@ registerCharacter('miyako', () => {
         {id:'失礼', kw:['太る','太るよ','ブタ','豚','カロリー'], delta:-8, react:"cold|…は？アンタ、それ女子に言う？…最低"},
         {id:'誘う', kw:['一緒に','行こう','食べに行','連れて','おごる','奢る','今度','買ってあげ','買ってくる'], delta:6, promise:'sweets',
           react:{2:"surprised|…は？一緒に？…べ、別にいいけど。おごりなら",4:"shy|…それって、デートのお誘い？…なーんて。…でも、楽しみにしとく"}, hint:{2:"（…一緒に、って。…やった）"}},
+        /* 「まだ。でも〜」：まだ食べていない（2026-12-09。前は「プリン」の言葉で「食べたの！？」と返していた）。「プリンに乗る」より前に置く */
+        {id:'まだ', kw:['まだ','食べてない','食べてねえ','食べてねー','買えてない','知らない','知らなかった'], delta:2, alone:true, react:"pout|まだなんだ。…ウチはもう食べた。もうちょっと固めがよかったけど。…食べたら、感想教えなさいよ"},
         {id:'プリンに乗る', kw:['プリン','新作','食べた','もう食べ'], delta:6, react:"happy|…食べたの！？どうだった？…ウチはもうちょっと固めが好きなんだけど。…あ、熱く語ってないから"},
         {id:'苦手', kw:['苦手','嫌い','食べない'], delta:0, react:"pout|甘いの苦手なんだ。…じゃあ、アンタの分もウチが食べてあげる"},
         {id:'好きな甘いもの', kw:SWEETS, delta:4, memo:'food', react:"pout|{picked}？…わかってんじゃん。…アンタとは、ちょっとだけ話が合うかも"},

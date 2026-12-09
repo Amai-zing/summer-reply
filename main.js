@@ -39,6 +39,20 @@
   }
   if (SITE.endingMusic) $$('.js-ending-music').forEach(el => (el.textContent = '／エンディングの曲：' + SITE.endingMusic));
 
+  /* ---------- 見に来た人・遊んだ人の数（GoatCounter。config.js の goatcounter が空なら何もしない。2026-12-09 宣伝のため） ----------
+     cookie は使わない。数えるのは、ページを開いた数と、ダウンロード・ブラウザで遊ぶ のボタンを押した数だけ。編集モードでは数えない */
+  if (SITE.goatcounter && /^[a-z0-9-]+$/i.test(SITE.goatcounter) && !editing) {
+    const gc = document.createElement('script');
+    gc.async = true;
+    gc.src = 'https://gc.zgo.at/count.js';
+    gc.dataset.goatcounter = 'https://' + SITE.goatcounter + '.goatcounter.com/count';
+    document.body.appendChild(gc);
+    show('.js-gc');
+    const ev = name => { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'click-' + name, title: name, event: true }); } catch (e) {} };
+    $$('.js-dl').forEach(a => a.addEventListener('click', () => ev('download')));
+    $$('.btn-play').forEach(a => a.addEventListener('click', () => ev('play')));
+  }
+
   /* ---------- トップの3人：絵の読みこみがすんだら、順番に出す（CSS の is-ready） ---------- */
   const heroChara = $('#heroChara');
   if (heroChara) {

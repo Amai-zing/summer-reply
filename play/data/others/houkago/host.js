@@ -23,6 +23,11 @@
   const TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   /* ゲームの版（タイトルの右下・説明書。Config.tjs の game_version と合わせる） */
   const GAME_VER = '1.0';
+  /* 宣伝（2026-12-09）：感想の投稿に入れるURL（特設サイト）と、遊んだ人の数を数える道具（GoatCounter）。
+     数える道具はブラウザ版だけ（build-web.js が play/index.html に入れる。PC版・開発用のサーバーには入らないので、track は何もしない）。
+     送るのは「ゲームを始めた・エンディングを見た・感想ボタンを押した」の回数だけ。入力した文章や名前は送らない */
+  const SHARE_URL = 'https://amai-zing.github.io/summer-reply/';
+  function track(name){ try { if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:'event-' + name, title:name, event:true}); } catch(e){} }
   const applyTheme = () => $('#tyrano_base').removeClass('hk-ui-a hk-ui-b hk-ui-c').addClass('hk-ui-' + GAME_THEME);
   /* 背景の絵の場所（data/bgimage/ から）：絵（game/art.js の BG_ART。data/bgimage/bg/）があればその時間帯の絵、なければ仮の絵（hk/*.svg） */
   const bgPath = (name, time) => { const a = H.bgArt ? H.bgArt(name, time) : null; return a ? 'bg/' + a.file : (H.BG_FILES[name] || H.BG_FILES['教室']); };
@@ -875,10 +880,23 @@
       const sf = kag().variable.sf;
       sf.hk_endings = (sf.hk_endings || []).filter(x => x !== c.id).concat([c.id]);
       kag().saveSystemVariable();
+      track('ending');
+      /* 「感想を X に書く」（ブラウザ版だけ。PC版（file://）はネットを使わないので出さない。2026-12-09 宣伝のため）。
+         エンディングの名前はネタバレになるので書かない。見たエンディングの数だけ入れる */
+      const web = /^https?:$/.test(location.protocol);
       const p = panel(`<div class="hk-card hk-center"><p class="hk-sub">ENDING</p><div class="hk-end">${esc(c.title)}</div>
         <p class="hk-sub">思い出に登録しました（${sf.hk_endings.length} / ${H.STORY.ENDING_ORDER.length}）</p>
-        <div class="hk-foot center"><button type="button" class="hk-btn main">タイトルへ</button></div></div>`);
-      p.find('.hk-btn').on('click', () => { closePanel(); HK.done(c); resume('*top', 'title.ks'); });
+        ${web ? '<p class="hk-sub hk-share-note">よかったら、感想を聞かせてください（#サマーリプライ）</p>' : ''}
+        <div class="hk-foot center">${web ? '<button type="button" class="hk-btn hk-share">感想を X に書く</button>' : ''}<button type="button" class="hk-btn main hk-to-title">タイトルへ</button></div></div>`);
+      p.find('.hk-to-title').on('click', () => { closePanel(); HK.done(c); resume('*top', 'title.ks'); });
+      p.find('.hk-share').on('click', e => {
+        e.currentTarget.blur();
+        track('share');
+        const text = `『サマーリプライ』で、エンディングを見ました！（${sf.hk_endings.length}/${H.STORY.ENDING_ORDER.length}）\n`;
+        const q = (k, v) => k + '=' + encodeURIComponent(v);
+        const url = 'https://twitter.com/intent/tweet?' + [q('text', text), q('hashtags', 'サマーリプライ'), q('url', SHARE_URL)].join('&');
+        window.open(url, '_blank', 'noopener');
+      });
     },
 
     /* ---------- タイトル ---------- */
@@ -1212,6 +1230,7 @@ ${t}　${part('.hk-hud-label').text()}${part('.hk-hud-place').text() ? '・' + p
         HK.reset();
         kag().stat.f.hk_snap = null;
         H.newGame(name, {skipIntro});
+        track('start');
         HK.applyHints();
         resume('*start', 'main.ks');
       });
